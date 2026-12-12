@@ -1,0 +1,6 @@
+- [Яндекс](https://commons.wikimedia.org/wiki/File:Yandex_icon.svg)
+- VK — исходный векторный логотип из макета «Собес».
+- [Авито](https://commons.wikimedia.org/wiki/File:Avito_logo.svg)
+- [Ozon](https://commons.wikimedia.org/wiki/File:Ozon_logo_clear.svg)
+- [Т-Банк](https://commons.wikimedia.org/wiki/File:T-Bank_RU_logo.svg)
+- [2ГИС](https://commons.wikimedia.org/wiki/File:2GIS_russian_logo.svg), ООО «ДубльГИС», [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). В ленте отображается в оттенках серого.

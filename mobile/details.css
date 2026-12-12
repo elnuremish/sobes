@@ -1,0 +1,270 @@
+.intro {
+  background-image: url("../media/intro-mobile.svg");
+  background-size: 100% 100%;
+}
+.stat-card-3 {
+  background-image: url("../media/accent-gradient.svg");
+  background-size: 100% 100%;
+}
+.plan-basic-panel {
+  position: absolute;
+  inset: auto;
+  left: 0px;
+  top: 434px;
+  width: 357px;
+  height: 253px;
+  margin: 0;
+}
+.plan-basic-panel-inner {
+  position: absolute;
+  inset: auto;
+  left: 8px;
+  top: 26px;
+  width: 341px;
+  height: 219px;
+  margin: 0;
+}
+.plan-basic-summary {
+  position: absolute;
+  inset: auto;
+  left: 37.0987px;
+  top: 0px;
+  width: 266.803px;
+  height: 118.35px;
+  margin: 0;
+}
+.plan-basic-price {
+  position: absolute;
+  inset: auto;
+  left: 0px;
+  top: 0px;
+  width: 266.803px;
+  height: 53px;
+  margin: 0;
+}
+.plan-basic-benefits {
+  position: absolute;
+  inset: auto;
+  left: 0px;
+  top: 77.2548px;
+  width: 266.803px;
+  height: 41.0955px;
+  margin: 0;
+}
+.plan-basic-benefit {
+  position: absolute;
+  inset: auto;
+  left: -0.598724px;
+  top: 0px;
+  width: 268px;
+  height: 16px;
+  margin: 0;
+}
+.plan-basic-benefit-2 {
+  position: absolute;
+  inset: auto;
+  left: 52.9013px;
+  top: 25.0955px;
+  width: 161px;
+  height: 16px;
+  margin: 0;
+}
+.plan-basic-button {
+  position: absolute;
+  inset: auto;
+  left: 0px;
+  top: 160.35px;
+  width: 341px;
+  height: 59.121px;
+  margin: 0;
+}
+.plan-practice-panel {
+  position: absolute;
+  inset: auto;
+  left: 0px;
+  top: 434px;
+  width: 353px;
+  height: 268px;
+  margin: 0;
+}
+.plan-practice-panel-inner {
+  position: absolute;
+  inset: auto;
+  left: 8px;
+  top: 21px;
+  width: 337px;
+  height: 239px;
+  margin: 0;
+}
+.plan-practice-summary {
+  position: absolute;
+  inset: auto;
+  left: 34.5px;
+  top: 0px;
+  width: 268px;
+  height: 138px;
+  margin: 0;
+}
+.plan-practice-price {
+  position: absolute;
+  inset: auto;
+  left: 0px;
+  top: 0px;
+  width: 268px;
+  height: 54px;
+  margin: 0;
+}
+.plan-practice-benefits {
+  position: absolute;
+  inset: auto;
+  left: -3px;
+  top: 78px;
+  width: 274px;
+  height: 60px;
+  margin: 0;
+}
+.plan-practice-benefit {
+  position: absolute;
+  inset: auto;
+  left: 0px;
+  top: 0px;
+  width: 274px;
+  height: 14px;
+  margin: 0;
+}
+.plan-practice-benefit-2 {
+  position: absolute;
+  inset: auto;
+  left: 0px;
+  top: 23px;
+  width: 274px;
+  height: 14px;
+  margin: 0;
+}
+.plan-practice-benefit-3 {
+  position: absolute;
+  inset: auto;
+  left: 0px;
+  top: 46px;
+  width: 274px;
+  height: 14px;
+  margin: 0;
+}
+.plan-practice-button {
+  position: absolute;
+  inset: auto;
+  left: 0px;
+  top: 180px;
+  width: 337px;
+  height: 59px;
+  margin: 0;
+}
+.plan-full-panel {
+  position: absolute;
+  inset: auto;
+  left: 0px;
+  top: 434px;
+  width: 357px;
+  height: 300px;
+  margin: 0;
+}
+.plan-full-panel-inner {
+  position: absolute;
+  inset: auto;
+  left: 8px;
+  top: 30px;
+  width: 341px;
+  height: 262px;
+  margin: 0;
+}
+.plan-full-summary {
+  position: absolute;
+  inset: auto;
+  left: 30px;
+  top: 0px;
+  width: 281px;
+  height: 161px;
+  margin: 0;
+}
+.plan-full-price {
+  position: absolute;
+  inset: auto;
+  left: 0px;
+  top: 0px;
+  width: 281px;
+  height: 54px;
+  margin: 0;
+}
+.plan-full-benefits {
+  position: absolute;
+  inset: auto;
+  left: 0px;
+  top: 78px;
+  width: 281px;
+  height: 83px;
+  margin: 0;
+}
+.plan-full-benefit {
+  position: absolute;
+  inset: auto;
+  left: 0px;
+  top: 0px;
+  width: 281px;
+  height: 14px;
+  margin: 0;
+}
+.plan-full-benefit-2 {
+  position: absolute;
+  inset: auto;
+  left: 0px;
+  top: 23px;
+  width: 281px;
+  height: 14px;
+  margin: 0;
+}
+.plan-full-benefit-3 {
+  position: absolute;
+  inset: auto;
+  left: 0px;
+  top: 46px;
+  width: 281px;
+  height: 14px;
+  margin: 0;
+}
+.plan-full-benefit-4 {
+  position: absolute;
+  inset: auto;
+  left: 0px;
+  top: 69px;
+  width: 281px;
+  height: 14px;
+  margin: 0;
+}
+.plan-full-button {
+  position: absolute;
+  inset: auto;
+  left: 0px;
+  top: 203px;
+  width: 341px;
+  height: 59px;
+  margin: 0;
+}
+.previous-slide {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
+.next-slide {
+  position: absolute;
+  inset: 0 auto auto 60px;
+}
+
+.faq-glyph {
+  height: 1px;
+}
+.play-button {
+  clip-path: circle(50%);
+}
+
+.play-button {
+  backdrop-filter: none;
+}

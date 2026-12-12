@@ -1,0 +1,111 @@
+:root {
+  --frame-scale: 1;
+  --header-space: calc(40px * var(--frame-scale));
+  --panel-width: calc(1432px * var(--frame-scale));
+  --panel-height: calc(76px * var(--frame-scale));
+  --panel-radius: calc(30px * var(--frame-scale));
+  --panel-padding: calc(30px * var(--frame-scale));
+  --brand-width: calc(154px * var(--frame-scale));
+  --menu-width: 32px;
+  --footer-top: 5697px;
+  color: #171717;
+  background: #f4f4f4;
+}
+
+:root[data-layout="mobile"] {
+  --header-space: calc(67px * var(--frame-scale));
+  --panel-width: calc(357px * var(--frame-scale));
+  --panel-height: calc(57px * var(--frame-scale));
+  --panel-radius: calc(16px * var(--frame-scale));
+  --panel-padding: calc(18px * var(--frame-scale));
+  --brand-width: calc(112px * var(--frame-scale));
+  --menu-width: 23px;
+}
+
+body {
+  position: relative;
+  margin: 0;
+  padding-top: var(--header-space);
+  font-family:
+    Geist,
+    -apple-system,
+    sans-serif;
+  font-synthesis: none;
+}
+
+.landing-content {
+  display: flow-root;
+  margin-top: calc(-1 * var(--header-space));
+}
+
+#landing {
+  display: block;
+  position: relative;
+  margin: 0 auto;
+  border: 0;
+}
+
+.footer-background {
+  position: absolute;
+  inset: var(--footer-top) 0 0;
+  background: #171717;
+  pointer-events: none;
+}
+
+.masthead {
+  position: sticky;
+  top: 6px;
+  z-index: 3;
+  height: 0;
+}
+
+.masthead-panel {
+  background: rgb(255 255 255 / 79%);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+}
+
+.masthead-panel {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: var(--panel-width);
+  height: var(--panel-height);
+  margin: 0 auto;
+  padding-inline: var(--panel-padding);
+  border-radius: var(--panel-radius);
+}
+
+.masthead.is-floating .masthead-panel {
+  width: calc(var(--panel-width) - 20px * var(--frame-scale));
+}
+
+.brand img {
+  display: block;
+  width: var(--brand-width);
+  height: auto;
+}
+
+.menu-icon svg {
+  display: block;
+  width: calc(var(--menu-width) * var(--frame-scale));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: auto 0 0;
+  height: clamp(32px, 6vh, 60px);
+  z-index: 2;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(transparent, black);
+  mask-image: linear-gradient(transparent, black);
+}
