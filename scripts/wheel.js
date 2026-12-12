@@ -40,6 +40,7 @@
   }
 
   window.addEventListener("wheel", event => {
+    if (document.querySelector("#menu[open]")) return;
     const stepped = event.deltaMode !== 0 || (Math.abs(event.deltaY) >= 80 &&
       Number.isInteger(event.deltaY) && (event.deltaY % 100 === 0 || event.deltaY % 120 === 0));
     if (!stepped || reduced.matches || event.ctrlKey || event.shiftKey || event.deltaX || !event.cancelable) {

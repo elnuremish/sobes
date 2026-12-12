@@ -73,7 +73,6 @@ function initializeProgressiveBlur() {
     const layers = passes.map(({ factor, from, to }) => {
       const layer = overlay.cloneNode(false);
       layer.classList.add("blur-pass");
-      layer.removeAttribute("data-figma-id");
       layer.setAttribute("aria-hidden", "true");
       layer.style.backgroundColor = "transparent";
       layer.style.backdropFilter = `blur(${Number(radius[1]) * factor}px)`;
@@ -274,3 +273,80 @@ function initializeMentors() {
   move(0);
 }
 initializeMentors();
+
+function initializeReviews() {
+  const section = document.querySelector(".testimonials");
+  const track = section.querySelector(".review-track");
+  const mobile = document.documentElement.dataset.variant === "mobile";
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const tracks = [track];
+  const edge = section.querySelector(".review-edge");
+  if (edge) {
+    const copy = track.cloneNode(true);
+    copy.removeAttribute("aria-live");
+    edge.append(copy);
+    tracks.push(copy);
+  }
+  let pending = 0;
+  let moving = false;
+
+  function updateVisibility() {
+    [...track.children].forEach((card, i) => {
+      card.setAttribute("aria-hidden", String(i >= (mobile ? 2 : 3)));
+    });
+  }
+
+  async function move(step) {
+    pending += step;
+    if (moving) return;
+    moving = true;
+    while (pending) {
+      const direction = Math.sign(pending);
+      pending -= direction;
+      // Rotate the offscreen card before moving back, or after moving forward.
+      if (direction < 0) tracks.forEach(row => row.prepend(row.lastElementChild));
+      if (!reduced.matches) {
+        const [first, second] = track.children;
+        const shift = mobile
+          ? `translateY(${first.offsetTop - second.offsetTop}px)`
+          : `translateX(${first.offsetLeft - second.offsetLeft}px)`;
+        const transforms = direction > 0 ? ["none", shift] : [shift, "none"];
+        const targets = mobile ? [...track.children] : tracks;
+        const animations = targets.map(card => card.animate(
+          { transform: transforms },
+          { duration: 420, easing: "cubic-bezier(.25,.75,.25,1)" }
+        ));
+        await Promise.allSettled(animations.map(animation => animation.finished));
+      }
+      if (direction > 0) tracks.forEach(row => row.append(row.firstElementChild));
+      updateVisibility();
+    }
+    moving = false;
+  }
+
+  section.querySelectorAll("[data-step]").forEach(button => {
+    button.addEventListener("click", () => move(Number(button.dataset.step)));
+  });
+  section.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    move(event.key === "ArrowRight" ? 1 : -1);
+  });
+
+  let start;
+  track.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    start = event;
+    track.setPointerCapture(event.pointerId);
+  });
+  track.addEventListener("pointercancel", () => { start = null; });
+  track.addEventListener("pointerup", event => {
+    if (event.pointerId !== start?.pointerId) return;
+    const dx = event.clientX - start.clientX;
+    const dy = event.clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) > Math.max(35, Math.abs(dy))) move(dx < 0 ? 1 : -1);
+  });
+  updateVisibility();
+}
+initializeReviews();

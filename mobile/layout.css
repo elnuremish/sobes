@@ -908,18 +908,6 @@ body {
   margin: 0;
   object-fit: cover;
 }
-.blur-overlay {
-  width: 357px;
-  height: 113px;
-  position: absolute;
-  left: 0px;
-  top: 309px;
-  background-color: rgba(255, 255, 255, 0.01);
-  backdrop-filter: blur(8.702px);
-  mask-image: linear-gradient(to bottom, transparent, #000);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000);
-  pointer-events: none;
-}
 .play-button {
   overflow: visible;
   backdrop-filter: blur(5.719px);
@@ -1150,19 +1138,6 @@ body {
   top: 428px;
   width: 341px;
   height: 422px;
-  margin: 0;
-}
-.testimonial-list {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  position: absolute;
-  inset: auto;
-  left: 8px;
-  top: 8px;
-  width: 341px;
-  height: 850px;
   margin: 0;
 }
 .icon-path {

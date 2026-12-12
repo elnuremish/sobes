@@ -13,10 +13,12 @@ let scale;
 
 const masthead = header.parentElement;
 
-function updateFloatingMenu() {
+let floatingAt = 0;
+
+function measureHeader() {
   const panelTop = parseFloat(getComputedStyle(masthead).top);
   const initialTop = parseFloat(getComputedStyle(document.body).paddingTop);
-  masthead.classList.toggle("is-floating", window.scrollY >= initialTop - panelTop);
+  floatingAt = initialTop - panelTop;
 }
 
 function fitLanding() {
@@ -29,7 +31,7 @@ function fitLanding() {
     contentHeight = layout.height;
     footerTop = layout.footerTop;
     document.documentElement.dataset.layout = mode;
-    frame.src = mode + "/index.html?layout=embedded-v2";
+    frame.src = mode + "/index.html?layout=embedded-20261213";
   }
 
   scale = Math.min(viewport, layout.width) / layout.width;
@@ -41,6 +43,7 @@ function fitLanding() {
     "--footer-top",
     footerTop * scale + "px",
   );
+  measureHeader();
   updateViewport();
 }
 
@@ -74,7 +77,7 @@ window.addEventListener("message", (event) => {
 });
 
 function updateViewport() {
-  updateFloatingMenu();
+  masthead.classList.toggle("is-floating", window.scrollY >= floatingAt);
   frame.contentWindow?.postMessage({
     type: "sobes-viewport",
     viewportHeight: window.innerHeight / scale,
@@ -86,3 +89,42 @@ frame.addEventListener("load", updateViewport);
 fitLanding();
 window.addEventListener("resize", fitLanding);
 window.addEventListener("scroll", updateViewport, { passive: true });
+
+function setupMenu() {
+  const menu = document.querySelector("#menu");
+  const trigger = document.querySelector(".menu-icon");
+  const panel = menu.querySelector(".menu-panel");
+
+  trigger.addEventListener("click", () => {
+    menu.showModal();
+    menu.focus({ preventScroll: true });
+    trigger.setAttribute("aria-expanded", "true");
+    panel.scrollTop = 0;
+    panel.getBoundingClientRect();
+    menu.classList.add("is-open");
+  });
+
+  async function closeMenu(anchor) {
+    if (!menu.classList.contains("is-open")) return;
+    menu.classList.remove("is-open");
+    await Promise.allSettled(panel.getAnimations().map(animation => animation.finished));
+    menu.close();
+    trigger.setAttribute("aria-expanded", "false");
+    if (anchor) frame.contentWindow.postMessage({ type: "sobes-scroll-to", anchor }, "*");
+  }
+
+  menu.addEventListener("cancel", event => {
+    event.preventDefault();
+    closeMenu();
+  });
+  menu.addEventListener("click", event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link) {
+      event.preventDefault();
+      closeMenu(link.hash.slice(1));
+    } else if (event.target === menu || event.target.closest(".menu-close")) {
+      closeMenu();
+    }
+  });
+}
+setupMenu();
