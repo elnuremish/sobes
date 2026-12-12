@@ -5,6 +5,13 @@ const layouts = {
   mobile: { width: 393, height: 7165, footerTop: 6394 },
 };
 
+let pendingAnchor;
+
+function requestSection(anchor) {
+  pendingAnchor = anchor;
+  frame.contentWindow.postMessage({ type: "sobes-scroll-to", anchor }, "*");
+}
+
 let mode;
 let contentHeight;
 let footerTop;
@@ -31,7 +38,7 @@ function fitLanding() {
     contentHeight = layout.height;
     footerTop = layout.footerTop;
     document.documentElement.dataset.layout = mode;
-    frame.src = mode + "/index.html?layout=embedded-20261213";
+    frame.src = mode + "/index.html?layout=embedded-20261213b";
   }
 
   scale = Math.min(viewport, layout.width) / layout.width;
@@ -72,6 +79,7 @@ window.addEventListener("message", (event) => {
     top >= 0 &&
     top <= contentHeight
   ) {
+    pendingAnchor = undefined;
     window.scrollTo(0, Math.max(0, top * scale - (header.offsetHeight + 24)));
   }
 });
@@ -85,7 +93,12 @@ function updateViewport() {
   }, "*");
 }
 
-frame.addEventListener("load", updateViewport);
+frame.addEventListener("load", () => {
+  measureHeader();
+  updateViewport();
+  // A menu click can precede the embedded page's message listener.
+  if (pendingAnchor) requestSection(pendingAnchor);
+});
 fitLanding();
 window.addEventListener("resize", fitLanding);
 window.addEventListener("scroll", updateViewport, { passive: true });
@@ -110,7 +123,7 @@ function setupMenu() {
     await Promise.allSettled(panel.getAnimations().map(animation => animation.finished));
     menu.close();
     trigger.setAttribute("aria-expanded", "false");
-    if (anchor) frame.contentWindow.postMessage({ type: "sobes-scroll-to", anchor }, "*");
+    if (anchor) requestSection(anchor);
   }
 
   menu.addEventListener("cancel", event => {
