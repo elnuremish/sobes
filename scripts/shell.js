@@ -18,24 +18,44 @@ let contentHeight;
 let footerTop;
 let scale;
 let floatingAt;
+let stats;
+let activeStat = -1;
+let lastWidth;
+let lastHeight;
+
+function resizeViewport() {
+  // Mobile browser toolbars resize the visible area without changing the layout.
+  if (lastWidth !== document.documentElement.clientWidth) fitLanding();
+  else {
+    lastHeight = innerHeight;
+    updateViewport();
+  }
+}
 
 function fitLanding() {
   const viewport = document.documentElement.clientWidth;
+  lastWidth = viewport;
+  lastHeight = innerHeight;
   const nextMode = viewport < 768 ? "mobile" : "desktop";
   const layout = layouts[nextMode];
 
   if (mode !== nextMode) {
     mode = nextMode;
+    stats = undefined;
+    activeStat = -1;
     contentHeight = layout.height;
     footerTop = layout.footerTop;
     document.documentElement.dataset.layout = mode;
-    frame.src = mode + "/index.html?layout=embedded-16b9aa1517d8";
+    frame.src = mode + "/index.html?layout=embedded-dc169007bab4";
   }
 
   scale = Math.min(viewport, layout.width) / layout.width;
   frame.style.width = layout.width + "px";
   frame.style.height = contentHeight + "px";
-  frame.style.zoom = scale;
+  if (Number(frame.style.zoom) !== scale) {
+    frame.style.zoom = scale;
+    sendScale();
+  }
   document.documentElement.style.setProperty("--frame-scale", scale);
   document.documentElement.style.setProperty("--footer-top", footerTop * scale + "px");
   // Measure only when layout changes, not on every scroll event.
@@ -52,6 +72,12 @@ document.querySelector(".brand").addEventListener("click", (event) => {
 window.addEventListener("message", (event) => {
   if (event.source !== frame.contentWindow) return;
   const { type, height, footer, top } = event.data || {};
+  if (type === "sobes-stats" && Number.isFinite(top) && height > 0) {
+    stats = event.data;
+    activeStat = -1;
+    updateViewport();
+    return;
+  }
   if (
     type === "sobes-layout-height" &&
     Number.isInteger(height) &&
@@ -68,25 +94,35 @@ window.addEventListener("message", (event) => {
   }
 });
 
+function sendScale() {
+  frame.contentWindow?.postMessage({ type: "sobes-scale", scale }, "*");
+}
+
 function updateViewport() {
-  masthead.classList.toggle("is-floating", window.scrollY >= floatingAt);
-  frame.contentWindow?.postMessage(
-    {
-      type: "sobes-viewport",
-      viewportHeight: window.innerHeight / scale,
-      center: (window.innerHeight / 2 - frame.getBoundingClientRect().top) / scale,
-    },
-    "*",
-  );
+  const y = window.scrollY;
+  const floating = masthead.classList.contains("is-floating");
+  if (floating ? y < floatingAt - 12 : y >= floatingAt)
+    masthead.classList.toggle("is-floating", !floating);
+
+  // The frame starts at page origin. Only send a message when the active card changes.
+  if (!stats) return;
+  const center = (y + lastHeight / 2) / scale;
+  const travel = stats.height + (mode === "desktop" ? (lastHeight / scale) * 0.72 : 0);
+  const progress = (center - stats.top - stats.height / 2) / travel + 0.5;
+  const index = Math.max(0, Math.min(stats.count - 1, Math.floor(progress * stats.count)));
+  if (index === activeStat) return;
+  activeStat = index;
+  frame.contentWindow.postMessage({ type: "sobes-stat", index }, "*");
 }
 
 frame.addEventListener("load", () => {
+  sendScale();
   updateViewport();
   // A menu click can precede the embedded page's message listener.
   if (pendingAnchor) requestSection(pendingAnchor);
 });
 fitLanding();
-window.addEventListener("resize", fitLanding);
+window.addEventListener("resize", resizeViewport);
 window.addEventListener("scroll", updateViewport, { passive: true });
 
 function setupMenu() {

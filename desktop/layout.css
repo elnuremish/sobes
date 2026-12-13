@@ -1155,8 +1155,7 @@ body {
   left: 0px;
   width: 100%;
   top: 572px;
-  background-color: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(64.5px);
+  background: linear-gradient(#f7ece7, white 40%);
   border-radius: 50px;
   display: flex;
   flex-direction: column;
@@ -1341,8 +1340,7 @@ body {
   left: 0px;
   width: 100%;
   top: 572px;
-  background-color: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(64.5px);
+  background: linear-gradient(#efefef, white 40%);
   border-radius: 50px;
   display: flex;
   flex-direction: column;
@@ -1551,8 +1549,7 @@ body {
   left: 0px;
   width: 100%;
   top: 572px;
-  background-color: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(64.5px);
+  background: linear-gradient(#faf4e9, white 40%);
   border-radius: 50px;
   display: flex;
   flex-direction: column;

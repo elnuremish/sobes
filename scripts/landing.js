@@ -17,32 +17,47 @@ function initializeStats() {
   const cards = [...section.querySelectorAll("[data-stat]")];
   let active = 0;
 
-  function highlight(center, viewportHeight) {
-    const bounds = section.getBoundingClientRect();
-    // A horizontal row shares the time it is on screen across all three cards.
-    // In the mobile stack each card takes focus as it reaches the middle.
-    const horizontal = document.documentElement.dataset.variant === "desktop";
-    const travel = horizontal ? bounds.height + viewportHeight * 0.72 : bounds.height;
-    const midpoint = bounds.top + window.scrollY + bounds.height / 2;
-    const progress = (center - midpoint) / travel + 0.5;
-    const next = Math.max(0, Math.min(cards.length - 1, Math.floor(progress * cards.length)));
-    if (next === active) return;
+  function highlight(next) {
+    if (next === active || !cards[next]) return;
     cards[active].classList.remove("is-active");
     cards[next].classList.add("is-active");
     active = next;
   }
 
+  const { top, height } = section.getBoundingClientRect();
+  const start = top + scrollY;
   if (parent === window) {
-    const update = () => highlight(scrollY + innerHeight / 2, innerHeight);
+    const horizontal = document.documentElement.dataset.variant === "desktop";
+    const update = () => {
+      const travel = height + (horizontal ? innerHeight * 0.72 : 0);
+      const progress = (scrollY + innerHeight / 2 - start - height / 2) / travel + 0.5;
+      highlight(Math.max(0, Math.min(cards.length - 1, Math.floor(progress * cards.length))));
+    };
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     update();
   } else {
     window.addEventListener("message", ({ source, data }) => {
-      if (source === parent && data?.type === "sobes-viewport" && Number.isFinite(data.center))
-        highlight(data.center, data.viewportHeight);
+      if (source === parent && data?.type === "sobes-stat") highlight(data.index);
     });
+    parent.postMessage({ type: "sobes-stats", top: start, height, count: cards.length }, "*");
   }
+}
+
+function pauseOffscreenMedia() {
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (target.matches("video")) {
+        if (isIntersecting) target.play().catch(() => {});
+        else target.pause();
+      } else {
+        target.classList.toggle("offscreen", !isIntersecting);
+      }
+    }
+  });
+  document
+    .querySelectorAll(".hero-video, .company-marquee, .intro, .stats")
+    .forEach((el) => observer.observe(el));
 }
 
 function connectEmbeddedLayout() {
@@ -64,35 +79,6 @@ function connectEmbeddedLayout() {
       "*",
     );
   });
-}
-
-function initializeProgressiveBlur() {
-  // Composite three blur passes with staggered masks to reproduce the Figma fade.
-  const passes = [
-    { factor: 0.26, from: 6, to: 29 },
-    { factor: 0.47, from: 27, to: 60 },
-    { factor: 0.84, from: 55, to: 100 },
-  ];
-
-  for (const overlay of document.querySelectorAll(".progressive-blur")) {
-    const radius = getComputedStyle(overlay).backdropFilter.match(/^blur\(([\d.]+)px\)$/);
-    if (!radius) continue;
-
-    const layers = passes.map(({ factor, from, to }) => {
-      const layer = overlay.cloneNode(false);
-      layer.classList.add("blur-pass");
-      layer.removeAttribute("data-figma-id");
-      layer.setAttribute("aria-hidden", "true");
-      layer.style.backgroundColor = "transparent";
-      layer.style.backdropFilter = `blur(${Number(radius[1]) * factor}px)`;
-      layer.style.maskImage = `linear-gradient(var(--blur-direction, to bottom), transparent ${from}%, black ${to}%)`;
-      return layer;
-    });
-
-    overlay.before(...layers);
-    overlay.style.backdropFilter = "none";
-    overlay.style.maskImage = "none";
-  }
 }
 
 function createPagination(container, labels, getCurrent, move) {
@@ -166,7 +152,7 @@ function initializeRoleCarousel() {
     card.dataset.role = key;
     card.innerHTML = `
       <img class="role-flag" src="../media/roles/${key}.webp" alt="" draggable="false" decoding="async">
-      <div class="role-fade progressive-blur"></div>
+      <div class="role-fade"></div>
       ${
         key === "other"
           ? '<span class="role-badge role-plus"><img src="../media/roles/imgVector.svg" alt="Другое направление" draggable="false"></span>'
@@ -435,12 +421,11 @@ function initializeReviews() {
   updateVisibility();
 }
 
-// The carousel creates its blur overlays before they are initialized.
 connectEmbeddedLayout();
 initializeStats();
 initializeCompanyMarquee();
+pauseOffscreenMedia();
 initializeMentors();
 initializeRoleCarousel();
 initializeReviews();
-initializeProgressiveBlur();
 initializeFaq();

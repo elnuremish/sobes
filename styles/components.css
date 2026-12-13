@@ -255,6 +255,7 @@ svg text[x] {
   position: absolute;
   inset: auto 0 0;
   height: 28.81%;
+  mask-image: linear-gradient(transparent, black 84%);
   backdrop-filter: blur(10.119px);
   -webkit-backdrop-filter: blur(10.119px);
   pointer-events: none;
@@ -411,19 +412,30 @@ svg text[x] {
   .stats [data-stat] span {
     transition: color 320ms ease;
   }
-  .intro,
+  .intro::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: inherit;
+    pointer-events: none;
+  }
+  .intro::before,
   .stats [data-stat].is-active::before {
+    transform-origin: top left;
     animation: gradient-drift 32s ease-in-out infinite alternate;
+  }
+  .intro.offscreen::before,
+  .stats.offscreen [data-stat]::before,
+  .company-marquee.offscreen .company-marquee-track {
+    animation-play-state: paused;
   }
 }
 @keyframes gradient-drift {
   from {
-    background-size: 105% 110%;
-    background-position: 0% 0%;
+    transform: translate(0, 0) scale(1.05, 1.1);
   }
   to {
-    background-size: 140% 135%;
-    background-position: 100% 90%;
+    transform: translate(-40%, -31.5%) scale(1.4, 1.35);
   }
 }
 
