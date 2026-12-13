@@ -1,8 +1,9 @@
 const frame = document.querySelector("#landing");
-const header = document.querySelector(".masthead-panel");
+const masthead = document.querySelector(".masthead");
+const header = masthead.querySelector(".masthead-panel");
 const layouts = {
   desktop: { width: 1512, height: 6100, footerTop: 5697 },
-  mobile: { width: 393, height: 7165, footerTop: 6394 },
+  mobile: { width: 393, height: 7337, footerTop: 6566 },
 };
 
 let pendingAnchor;
@@ -16,17 +17,7 @@ let mode;
 let contentHeight;
 let footerTop;
 let scale;
-
-
-const masthead = header.parentElement;
-
-let floatingAt = 0;
-
-function measureHeader() {
-  const panelTop = parseFloat(getComputedStyle(masthead).top);
-  const initialTop = parseFloat(getComputedStyle(document.body).paddingTop);
-  floatingAt = initialTop - panelTop;
-}
+let floatingAt;
 
 function fitLanding() {
   const viewport = document.documentElement.clientWidth;
@@ -38,7 +29,7 @@ function fitLanding() {
     contentHeight = layout.height;
     footerTop = layout.footerTop;
     document.documentElement.dataset.layout = mode;
-    frame.src = mode + "/index.html?layout=embedded-20261213b";
+    frame.src = mode + "/index.html?layout=embedded-ef78f447f5e9";
   }
 
   scale = Math.min(viewport, layout.width) / layout.width;
@@ -46,11 +37,10 @@ function fitLanding() {
   frame.style.height = contentHeight + "px";
   frame.style.zoom = scale;
   document.documentElement.style.setProperty("--frame-scale", scale);
-  document.documentElement.style.setProperty(
-    "--footer-top",
-    footerTop * scale + "px",
-  );
-  measureHeader();
+  document.documentElement.style.setProperty("--footer-top", footerTop * scale + "px");
+  // Measure only when layout changes, not on every scroll event.
+  const stickyTop = parseFloat(getComputedStyle(masthead).top);
+  floatingAt = parseFloat(getComputedStyle(document.body).paddingTop) - stickyTop;
   updateViewport();
 }
 
@@ -69,16 +59,10 @@ window.addEventListener("message", (event) => {
     height <= 12000
   ) {
     contentHeight = height;
-    if (Number.isFinite(footer) && footer >= 0 && footer < height)
-      footerTop = footer;
+    if (Number.isFinite(footer) && footer >= 0 && footer < height) footerTop = footer;
     fitLanding();
   }
-  if (
-    type === "sobes-anchor" &&
-    Number.isFinite(top) &&
-    top >= 0 &&
-    top <= contentHeight
-  ) {
+  if (type === "sobes-anchor" && Number.isFinite(top) && top >= 0 && top <= contentHeight) {
     pendingAnchor = undefined;
     window.scrollTo(0, Math.max(0, top * scale - (header.offsetHeight + 24)));
   }
@@ -86,15 +70,17 @@ window.addEventListener("message", (event) => {
 
 function updateViewport() {
   masthead.classList.toggle("is-floating", window.scrollY >= floatingAt);
-  frame.contentWindow?.postMessage({
-    type: "sobes-viewport",
-    viewportHeight: window.innerHeight / scale,
-    center: (window.innerHeight / 2 - frame.getBoundingClientRect().top) / scale,
-  }, "*");
+  frame.contentWindow?.postMessage(
+    {
+      type: "sobes-viewport",
+      viewportHeight: window.innerHeight / scale,
+      center: (window.innerHeight / 2 - frame.getBoundingClientRect().top) / scale,
+    },
+    "*",
+  );
 }
 
 frame.addEventListener("load", () => {
-  measureHeader();
   updateViewport();
   // A menu click can precede the embedded page's message listener.
   if (pendingAnchor) requestSection(pendingAnchor);
@@ -120,17 +106,17 @@ function setupMenu() {
   async function closeMenu(anchor) {
     if (!menu.classList.contains("is-open")) return;
     menu.classList.remove("is-open");
-    await Promise.allSettled(panel.getAnimations().map(animation => animation.finished));
+    await Promise.allSettled(panel.getAnimations().map((animation) => animation.finished));
     menu.close();
     trigger.setAttribute("aria-expanded", "false");
     if (anchor) requestSection(anchor);
   }
 
-  menu.addEventListener("cancel", event => {
+  menu.addEventListener("cancel", (event) => {
     event.preventDefault();
     closeMenu();
   });
-  menu.addEventListener("click", event => {
+  menu.addEventListener("click", (event) => {
     const link = event.target.closest('a[href^="#"]');
     if (link) {
       event.preventDefault();

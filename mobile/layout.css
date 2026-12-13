@@ -1,3 +1,7 @@
+:root {
+  --frame-padding: 8px;
+  --caption-inset: 10px;
+}
 *,
 *::before,
 *::after {
@@ -15,7 +19,7 @@ body {
 .landing-stage {
   position: relative;
   width: 393px;
-  height: 7165px;
+  height: 7337px;
   overflow: hidden;
   background: transparent;
 }
@@ -303,191 +307,8 @@ body {
   height: 1051px;
   margin: 0;
 }
-/* Specialty carousel */
-.role-image {
-  width: 305px;
-  height: 354px;
-  position: absolute;
-  left: 26px;
-  top: 0px;
-  aspect-ratio: 305 / 354;
-  object-fit: cover;
-}
-.role-label {
-  color: #f4f4f4;
-  font-family:
-    Geist,
-    -apple-system,
-    sans-serif;
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  margin-right: 0.03em;
-  white-space: pre-wrap;
-}
-.role-badge-inner {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6.745762825012207px;
-}
-.role-badge {
-  position: absolute;
-  left: 70px;
-  top: 158px;
-  background-color: rgba(21, 21, 21, 0.16);
-  backdrop-filter: blur(7.252px);
-  border-radius: 22px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  padding: 10px;
-}
-.role-media {
-  width: 357px;
-  height: 354px;
-  position: absolute;
-  left: 0px;
-  top: 0px;
-  background-color: #dcdcdc;
-  border-top-left-radius: 10px;
-  border-top-right-radius: 10px;
-  border-bottom-right-radius: 30px;
-  border-bottom-left-radius: 30px;
-  overflow: hidden;
-}
-.role-bottom-blur {
-  width: 357px;
-  height: 102px;
-  position: absolute;
-  left: 0px;
-  top: 252px;
-  background-color: rgba(255, 255, 255, 0.01);
-  backdrop-filter: blur(5.16px);
-  mask-image: linear-gradient(to bottom, transparent, #000);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000);
-  pointer-events: none;
-}
-.role-dot {
-  width: 8px;
-  height: 8px;
-  background-color: #ffffff;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.role-dot-2 {
-  width: 8px;
-  height: 8px;
-  background-color: #ffffff;
-  opacity: 0.4000000059604645;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.role-dot-3 {
-  width: 8px;
-  height: 8px;
-  background-color: #ffffff;
-  opacity: 0.4000000059604645;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.role-dot-4 {
-  width: 8px;
-  height: 8px;
-  background-color: #ffffff;
-  opacity: 0.4000000059604645;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.role-dot-5 {
-  width: 8px;
-  height: 8px;
-  background-color: #ffffff;
-  opacity: 0.4000000059604645;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.role-pagination {
-  position: absolute;
-  left: 151px;
-  top: 332px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.role-card-content {
-  height: 354px;
-  position: relative;
-  align-self: stretch;
-  flex-grow: 1;
-}
-.role-card {
-  background-color: #f4f4f4;
-  border-top-left-radius: 30px;
-  border-top-right-radius: 30px;
-  border-bottom-right-radius: 30px;
-  border-bottom-left-radius: 30px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  position: absolute;
-  inset: auto;
-  left: 0px;
-  top: 0px;
-  width: 357px;
-  height: 354px;
-  margin: 0;
-}
-.role-action-label {
-  flex-shrink: 0;
-  text-align: center;
-  color: var(--color-brand-white);
-  font-family:
-    Geist,
-    -apple-system,
-    sans-serif;
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  margin-right: 0.03em;
-  white-space: pre-wrap;
-}
-.trial-button-2 {
-  background-color: #171717;
-  border-radius: 20px;
-  overflow: hidden;
-  display: flex;
-  align-items: flex-start;
-  padding-top: 25px;
-  padding-right: 78px;
-  padding-bottom: 24px;
-  padding-left: 79px;
-  box-sizing: border-box;
-  position: absolute;
-  inset: auto;
-  left: 0px;
-  top: 360px;
-  width: 357px;
-  height: 67px;
-  margin: 0;
-}
 .role-carousel {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  position: absolute;
-  inset: auto;
-  left: 18px;
   top: 1130px;
-  width: 357px;
-  height: 427px;
-  margin: 0;
 }
 /* Interview preparation statistics */
 .stat-value {
@@ -711,7 +532,7 @@ body {
   position: absolute;
   inset: auto;
   left: 18.5px;
-  top: 1569px;
+  top: 1655px;
   width: 356px;
   height: 648px;
   margin: 0;
@@ -761,7 +582,6 @@ body {
   line-height: 1;
   letter-spacing: -0.03em;
   margin-right: 0.03em;
-  opacity: 0.6000000238418579;
   white-space: pre-wrap;
 }
 .mentor-profile {
@@ -773,49 +593,18 @@ body {
 }
 .mentor-badge {
   position: absolute;
-  left: 12px;
+  --badge-blur: 6px;
   top: 12px;
-  background-color: rgba(21, 21, 21, 0.16);
-  backdrop-filter: blur(4.3px);
+  left: 12px;
   border-radius: 16px;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding-top: 4px;
-  padding-right: 8px;
-  padding-bottom: 4px;
-  padding-left: 4px;
-}
-.mentor-bottom-blur {
-  width: 357px;
-  height: 102px;
-  position: absolute;
-  left: 0px;
-  top: 252px;
-  background-color: rgba(255, 255, 255, 0.01);
-  backdrop-filter: blur(5.16px);
-  mask-image: linear-gradient(to bottom, transparent, #000);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000);
-  pointer-events: none;
+  padding: 4px 8px 4px 4px;
 }
 .mentor-card {
-  background-color: #f4f4f4;
-  border-top-left-radius: 30px;
-  border-top-right-radius: 30px;
-  border-bottom-right-radius: 30px;
-  border-bottom-left-radius: 30px;
-  overflow: hidden;
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
   position: absolute;
-  inset: auto;
-  left: 0px;
-  top: 0px;
-  width: 357px;
-  height: 354px;
-  margin: 0;
+  inset: 0;
 }
 .mentor-action-label {
   flex-shrink: 0;
@@ -834,36 +623,9 @@ body {
 }
 .mentor-select-button {
   background-color: #171717;
-  border-radius: 20px;
-  overflow: hidden;
-  align-self: stretch;
-  display: flex;
-  align-items: flex-start;
-  padding-top: 25px;
-  padding-right: 104px;
-  padding-bottom: 24px;
-  padding-left: 106px;
-  box-sizing: border-box;
-  position: absolute;
-  inset: auto;
-  left: 0px;
-  top: 360px;
-  width: 357px;
-  height: 67px;
-  margin: 0;
 }
 .mentor-carousel {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  position: absolute;
-  inset: auto;
-  left: 18px;
-  top: 2229px;
-  width: 357px;
-  height: 427px;
-  margin: 0;
+  top: 2315px;
 }
 .company-logo {
   background-color: rgba(255, 255, 255, 0.2);
@@ -968,8 +730,8 @@ body {
   gap: 6px;
   position: absolute;
   inset: auto;
-  left: 14px;
-  top: 370px;
+  left: calc(var(--caption-inset) + 58px);
+  bottom: calc(var(--caption-inset) + 5px);
   width: 209px;
   height: 40px;
   margin: 0;
@@ -1008,8 +770,8 @@ body {
   flex-shrink: 0;
   position: absolute;
   inset: auto;
-  left: 6px;
-  top: 6px;
+  left: 0;
+  top: 0;
   width: 50px;
   height: 50px;
   margin: 0;
@@ -1065,8 +827,8 @@ body {
   gap: 4.887819766998291px;
   position: absolute;
   inset: auto;
-  left: 64px;
-  top: 11.556089401245117px;
+  left: 58px;
+  top: 5.556px;
   width: 237px;
   height: 38.887821197509766px;
   margin: 0;
@@ -1077,16 +839,13 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-top: 6px;
-  padding-right: 8px;
-  padding-bottom: 6px;
-  padding-left: 6px;
+  padding: 0;
   position: absolute;
   inset: auto;
-  left: 4px;
-  top: 4px;
+  left: var(--caption-inset);
+  top: var(--caption-inset);
   width: 309px;
-  height: 62px;
+  height: 50px;
   margin: 0;
 }
 /* Testimonials */
@@ -1106,7 +865,7 @@ body {
   white-space: pre-wrap;
   position: absolute;
   inset: auto;
-  left: 12px;
+  left: var(--caption-inset);
   top: 10px;
   width: 317px;
   height: 189px;
@@ -1130,7 +889,7 @@ body {
 .testimonial-card {
   position: relative;
   background-color: #f4f4f4;
-  border-radius: 26px;
+  border-radius: 24px;
   align-self: stretch;
   position: absolute;
   inset: auto;
@@ -1209,7 +968,7 @@ body {
   position: absolute;
   inset: auto;
   left: 18px;
-  top: 2668px;
+  top: 2840px;
   width: 357px;
   height: 932px;
   margin: 0;
@@ -1812,7 +1571,7 @@ body {
   position: absolute;
   inset: auto;
   left: 18px;
-  top: 3612px;
+  top: 3784px;
   width: 357px;
   height: 2180px;
   margin: 0;
@@ -2146,7 +1905,7 @@ body {
   position: absolute;
   inset: auto;
   left: 18px;
-  top: 5804px;
+  top: 5976px;
   width: 357px;
   height: 578px;
   margin: 0;
@@ -2490,7 +2249,7 @@ body {
   position: absolute;
   inset: auto;
   left: 0px;
-  top: 6394px;
+  top: 6566px;
   width: 393px;
   height: 771px;
   margin: 0;
@@ -2509,12 +2268,12 @@ body {
   left: 0px;
   top: 0px;
   width: 393px;
-  height: 7165px;
+  height: 7337px;
   margin: 0;
 }
 .landing-frame {
   width: 393px;
-  height: 7165px;
+  height: 7337px;
   position: absolute;
   left: 0px;
   top: 0px;

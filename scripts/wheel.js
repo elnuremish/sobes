@@ -39,29 +39,45 @@
     else stop();
   }
 
-  window.addEventListener("wheel", event => {
-    if (document.querySelector("#menu[open]")) return;
-    const stepped = event.deltaMode !== 0 || (Math.abs(event.deltaY) >= 80 &&
-      Number.isInteger(event.deltaY) && (event.deltaY % 100 === 0 || event.deltaY % 120 === 0));
-    if (!stepped || reduced.matches || event.ctrlKey || event.shiftKey || event.deltaX || !event.cancelable) {
-      cancel();
-      return;
-    }
-    event.preventDefault();
-    let delta = event.deltaY;
-    if (event.deltaMode === 1) delta *= 16;
-    if (embedded) parent.postMessage({ type: "wheel-step", delta, page: event.deltaMode === 2 }, "*");
-    else move(delta * (event.deltaMode === 2 ? innerHeight : 1));
-  }, { passive: false });
+  window.addEventListener(
+    "wheel",
+    (event) => {
+      if (document.querySelector("#menu[open]")) return;
+      const stepped =
+        event.deltaMode !== 0 ||
+        (Math.abs(event.deltaY) >= 80 &&
+          Number.isInteger(event.deltaY) &&
+          (event.deltaY % 100 === 0 || event.deltaY % 120 === 0));
+      if (
+        !stepped ||
+        reduced.matches ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.deltaX ||
+        !event.cancelable
+      ) {
+        cancel();
+        return;
+      }
+      event.preventDefault();
+      let delta = event.deltaY;
+      if (event.deltaMode === 1) delta *= 16;
+      if (embedded)
+        parent.postMessage({ type: "wheel-step", delta, page: event.deltaMode === 2 }, "*");
+      else move(delta * (event.deltaMode === 2 ? innerHeight : 1));
+    },
+    { passive: false },
+  );
 
   for (const name of ["pointerdown", "touchstart", "keydown"])
     window.addEventListener(name, cancel, { passive: true });
 
   const landing = document.querySelector("#landing");
-  if (landing) window.addEventListener("message", ({ source, data }) => {
-    if (source !== landing.contentWindow) return;
-    if (data?.type === "wheel-cancel") stop();
-    if (data?.type === "wheel-step" && Number.isFinite(data.delta))
-      move(data.delta * (data.page ? innerHeight : 1));
-  });
+  if (landing)
+    window.addEventListener("message", ({ source, data }) => {
+      if (source !== landing.contentWindow) return;
+      if (data?.type === "wheel-cancel") stop();
+      if (data?.type === "wheel-step" && Number.isFinite(data.delta))
+        move(data.delta * (data.page ? innerHeight : 1));
+    });
 })();
