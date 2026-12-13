@@ -111,6 +111,18 @@ body::after {
   mask-image: linear-gradient(transparent, black);
 }
 
+@media (max-width: 767px) {
+  /* Safari can paint page content below the fixed viewport, behind its toolbar. */
+  body::after {
+    --overhang: max(120px, calc(100lvh - 100svh + env(safe-area-inset-bottom, 0px)));
+    --fade: linear-gradient(transparent, black 44px);
+    bottom: calc(-1 * var(--overhang));
+    height: calc(44px + var(--overhang));
+    -webkit-mask-image: var(--fade);
+    mask-image: var(--fade);
+  }
+}
+
 .menu-icon,
 .menu-close {
   display: grid;

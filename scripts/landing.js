@@ -385,7 +385,7 @@ function initializeReviews() {
 
   function updateVisibility() {
     [...track.children].forEach((card, i) => {
-      card.setAttribute("aria-hidden", String(i >= (mobile ? 2 : 3)));
+      card.setAttribute("aria-hidden", String(i >= (mobile ? 1 : 3)));
     });
   }
 
@@ -400,9 +400,7 @@ function initializeReviews() {
       if (direction < 0) tracks.forEach((row) => row.prepend(row.lastElementChild));
       if (!reducedMotion.matches) {
         const [first, second] = track.children;
-        const shift = mobile
-          ? `translateY(${first.offsetTop - second.offsetTop}px)`
-          : `translateX(${first.offsetLeft - second.offsetLeft}px)`;
+        const shift = `translateX(${first.offsetLeft - second.offsetLeft}px)`;
         const transforms = direction > 0 ? ["none", shift] : [shift, "none"];
         const targets = mobile ? [...track.children] : tracks;
         const animations = targets.map((card) =>
@@ -422,28 +420,7 @@ function initializeReviews() {
   section.querySelectorAll("[data-step]").forEach((button) => {
     button.addEventListener("click", () => move(Number(button.dataset.step)));
   });
-  section.addEventListener("keydown", (event) => {
-    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-    event.preventDefault();
-    move(event.key === "ArrowRight" ? 1 : -1);
-  });
-
-  let start;
-  track.addEventListener("pointerdown", (event) => {
-    if (!event.isPrimary || event.button !== 0) return;
-    start = event;
-    track.setPointerCapture(event.pointerId);
-  });
-  track.addEventListener("pointercancel", () => {
-    start = null;
-  });
-  track.addEventListener("pointerup", (event) => {
-    if (event.pointerId !== start?.pointerId) return;
-    const dx = event.clientX - start.clientX;
-    const dy = event.clientY - start.clientY;
-    start = null;
-    if (Math.abs(dx) > Math.max(35, Math.abs(dy))) move(dx < 0 ? 1 : -1);
-  });
+  bindCarouselInput(section, ".review-track", move);
   updateVisibility();
 }
 

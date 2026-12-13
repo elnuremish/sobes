@@ -19,7 +19,7 @@ body {
 .landing-stage {
   position: relative;
   width: 393px;
-  height: 7337px;
+  height: 6907px;
   overflow: hidden;
   background: transparent;
 }
@@ -956,7 +956,7 @@ body {
   position: absolute;
   inset: auto;
   left: 233px;
-  top: 868px;
+  bottom: var(--frame-padding);
   width: 116px;
   height: 56.000003814697266px;
   margin: 0;
@@ -970,7 +970,7 @@ body {
   left: 18px;
   top: 2840px;
   width: 357px;
-  height: 932px;
+  height: 502px;
   margin: 0;
 }
 /* Pricing */
@@ -1571,7 +1571,7 @@ body {
   position: absolute;
   inset: auto;
   left: 18px;
-  top: 3784px;
+  top: 3354px;
   width: 357px;
   height: 2180px;
   margin: 0;
@@ -1905,7 +1905,7 @@ body {
   position: absolute;
   inset: auto;
   left: 18px;
-  top: 5976px;
+  top: 5546px;
   width: 357px;
   height: 578px;
   margin: 0;
@@ -2249,7 +2249,7 @@ body {
   position: absolute;
   inset: auto;
   left: 0px;
-  top: 6566px;
+  top: 6136px;
   width: 393px;
   height: 771px;
   margin: 0;
@@ -2268,12 +2268,12 @@ body {
   left: 0px;
   top: 0px;
   width: 393px;
-  height: 7337px;
+  height: 6907px;
   margin: 0;
 }
 .landing-frame {
   width: 393px;
-  height: 7337px;
+  height: 6907px;
   position: absolute;
   left: 0px;
   top: 0px;

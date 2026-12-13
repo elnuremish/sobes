@@ -354,10 +354,22 @@ svg text[x] {
 }
 [data-variant="mobile"] :is(.role-pagination, .mentor-pagination) {
   position: absolute;
-  inset: calc(var(--frame-padding) + var(--card-height) - 38px) 0 auto;
+  top: calc(var(--frame-padding) + var(--card-height) - 38px);
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 1;
   display: flex;
   justify-content: center;
+}
+/* The flags have a white lower edge. Keep contrast local to the dots. */
+[data-variant="mobile"] .role-pagination::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  z-index: -1;
+  border-radius: 100px;
+  background: rgb(23 23 23 / 38%);
+  pointer-events: none;
 }
 [data-variant="mobile"] .role-badge {
   font-size: 16px;
@@ -728,9 +740,9 @@ svg text[x] {
 [data-variant="mobile"] .review-track {
   inset: var(--frame-padding);
   bottom: calc(56px + 2 * var(--frame-padding));
-  flex-direction: column-reverse;
   gap: var(--frame-padding);
-  clip-path: inset(0);
+  overflow: hidden;
+  border-radius: 24px;
 }
 [data-variant="mobile"] .review-text {
   width: 341px;
