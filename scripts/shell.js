@@ -29,7 +29,7 @@ function fitLanding() {
     contentHeight = layout.height;
     footerTop = layout.footerTop;
     document.documentElement.dataset.layout = mode;
-    frame.src = mode + "/index.html?layout=embedded-1d90e426c50b";
+    frame.src = mode + "/index.html?layout=embedded-16b9aa1517d8";
   }
 
   scale = Math.min(viewport, layout.width) / layout.width;

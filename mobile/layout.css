@@ -627,37 +627,13 @@ body {
 .mentor-carousel {
   top: 2260px;
 }
-.company-logo {
-  background-color: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(5.43px);
-  border-radius: 18px;
-  overflow: hidden;
-  flex-shrink: 0;
-  position: absolute;
-  inset: auto;
-  left: 6px;
-  top: 6px;
-  width: 50px;
-  height: 50px;
-  margin: 0;
+/* Keep the filtered photo below the caption while Safari moves the slide. */
+.video-testimonial .review-photo {
+  isolation: isolate;
+  z-index: 0;
 }
-.info-badge {
-  backdrop-filter: blur(5.254px);
-  border-radius: 15.940678596496582px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-top: 6px;
-  padding-right: 8px;
-  padding-bottom: 6px;
-  padding-left: 6px;
-  position: absolute;
-  inset: auto;
-  left: 4px;
-  top: 4px;
-  width: 64px;
-  height: 62px;
-  margin: 0;
+.video-testimonial :is(.ceh-logo, .profile-details, .play-button) {
+  z-index: 1;
 }
 .image-3 {
   aspect-ratio: 357 / 422;
