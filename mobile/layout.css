@@ -19,7 +19,7 @@ body {
 .landing-stage {
   position: relative;
   width: 393px;
-  height: 6907px;
+  height: 6852px;
   overflow: hidden;
   background: transparent;
 }
@@ -302,13 +302,13 @@ body {
   position: absolute;
   inset: auto;
   left: 18px;
-  top: 67px;
+  top: 12px;
   width: 357px;
   height: 1051px;
   margin: 0;
 }
 .role-carousel {
-  top: 1130px;
+  top: 1075px;
 }
 /* Interview preparation statistics */
 .stat-value {
@@ -532,7 +532,7 @@ body {
   position: absolute;
   inset: auto;
   left: 18.5px;
-  top: 1655px;
+  top: 1600px;
   width: 356px;
   height: 648px;
   margin: 0;
@@ -625,7 +625,7 @@ body {
   background-color: #171717;
 }
 .mentor-carousel {
-  top: 2315px;
+  top: 2260px;
 }
 .company-logo {
   background-color: rgba(255, 255, 255, 0.2);
@@ -671,15 +671,11 @@ body {
   object-fit: cover;
 }
 .play-button {
-  overflow: visible;
-  backdrop-filter: blur(5.719px);
   position: absolute;
-  inset: auto;
-  left: 128px;
-  top: 168px;
-  width: 85px;
-  height: 85px;
-  margin: 0;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: 62px;
+  height: 62px;
 }
 .reviewer-name {
   color: var(--color-brand-white);
@@ -731,7 +727,7 @@ body {
   position: absolute;
   inset: auto;
   left: calc(var(--caption-inset) + 58px);
-  bottom: calc(var(--caption-inset) + 5px);
+  top: calc(var(--caption-inset) + 5px);
   width: 209px;
   height: 40px;
   margin: 0;
@@ -968,7 +964,7 @@ body {
   position: absolute;
   inset: auto;
   left: 18px;
-  top: 2840px;
+  top: 2785px;
   width: 357px;
   height: 502px;
   margin: 0;
@@ -1571,7 +1567,7 @@ body {
   position: absolute;
   inset: auto;
   left: 18px;
-  top: 3354px;
+  top: 3299px;
   width: 357px;
   height: 2180px;
   margin: 0;
@@ -1905,7 +1901,7 @@ body {
   position: absolute;
   inset: auto;
   left: 18px;
-  top: 5546px;
+  top: 5491px;
   width: 357px;
   height: 578px;
   margin: 0;
@@ -2249,7 +2245,7 @@ body {
   position: absolute;
   inset: auto;
   left: 0px;
-  top: 6136px;
+  top: 6081px;
   width: 393px;
   height: 771px;
   margin: 0;
@@ -2261,19 +2257,19 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  padding-top: 67px;
+  padding-top: 12px;
   box-sizing: border-box;
   position: absolute;
   inset: auto;
   left: 0px;
   top: 0px;
   width: 393px;
-  height: 6907px;
+  height: 6852px;
   margin: 0;
 }
 .landing-frame {
   width: 393px;
-  height: 6907px;
+  height: 6852px;
   position: absolute;
   left: 0px;
   top: 0px;

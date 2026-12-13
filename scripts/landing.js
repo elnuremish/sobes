@@ -110,7 +110,7 @@ function createPagination(container, labels, getCurrent, move) {
   });
 }
 
-function bindCarouselInput(carousel, selector, move) {
+function bindCarouselInput(carousel, selector, move, quickSwipe = false) {
   let start;
   carousel.addEventListener("keydown", (event) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -125,13 +125,24 @@ function bindCarouselInput(carousel, selector, move) {
   carousel.addEventListener("pointercancel", () => {
     start = null;
   });
+  // Respond during the gesture, once per swipe. Leave vertical scrolling native.
+  if (quickSwipe) {
+    carousel.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== start?.pointerId) return;
+      const dx = event.clientX - start.clientX;
+      const dy = event.clientY - start.clientY;
+      if (Math.abs(dx) < Math.max(18, Math.abs(dy) * 1.2)) return;
+      start = null;
+      move(dx < 0 ? 1 : -1);
+    });
+  }
   carousel.addEventListener("pointerup", (event) => {
     if (event.pointerId !== start?.pointerId) return;
     const dx = event.clientX - start.clientX;
     const dy = event.clientY - start.clientY;
     const slot = Number(start.target.closest(selector).dataset.position);
     start = null;
-    if (Math.abs(dx) > Math.max(35, Math.abs(dy))) move(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > Math.max(quickSwipe ? 14 : 35, Math.abs(dy))) move(dx < 0 ? 1 : -1);
     else if (slot && Math.hypot(dx, dy) < 8) move(slot);
   });
 }
@@ -194,7 +205,7 @@ function initializeRoleCarousel() {
       const start = previous === 2 ? position(2 * Math.sign(step)) : from;
       const end = slot === 2 ? position(-2 * Math.sign(step)) : position(slot);
       card.animate([{ transform: start }, { transform: end }], {
-        duration: 380,
+        duration: dots ? 260 : 380,
         easing: "cubic-bezier(.22,.7,.25,1)",
       });
     });
@@ -228,7 +239,7 @@ function initializeRoleCarousel() {
   section.querySelectorAll(".role-controls button").forEach((button, index) => {
     button.onclick = () => move(index ? 1 : -1);
   });
-  bindCarouselInput(section, ".role-card", move);
+  bindCarouselInput(section, ".role-card", move, Boolean(dots));
   move(0);
 }
 
@@ -350,7 +361,7 @@ function initializeMentors() {
         ? { transform: "translate(" + position * 200 + "%, var(--slide-drop))", opacity: 0 }
         : { transform: from };
       card.animate([initial, { transform: getComputedStyle(card).transform, opacity: 1 }], {
-        duration: 380,
+        duration: pagination ? 260 : 380,
         easing: "cubic-bezier(.22,.7,.25,1)",
       });
     });
@@ -364,7 +375,7 @@ function initializeMentors() {
     carousel.querySelector(".next-slide").onclick = () => move(1);
   }
   carousel.addEventListener("select-mentor", (event) => move(event.detail));
-  bindCarouselInput(carousel, ".mentor-card", move);
+  bindCarouselInput(carousel, ".mentor-card", move, Boolean(pagination));
   move(0);
 }
 

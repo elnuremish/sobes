@@ -361,8 +361,7 @@ svg text[x] {
   display: flex;
   justify-content: center;
 }
-/* The flags have a white lower edge. Keep contrast local to the dots. */
-[data-variant="mobile"] .role-pagination::before {
+[data-variant="mobile"] :is(.role-pagination, .mentor-pagination)::before {
   content: "";
   position: absolute;
   inset: 8px;
@@ -457,7 +456,7 @@ svg text[x] {
 }
 
 [data-variant="mobile"] .ceh-logo {
-  inset: auto auto var(--caption-inset) var(--caption-inset);
+  inset: var(--caption-inset) auto auto var(--caption-inset);
   width: 50px;
   height: 50px;
 }
@@ -644,7 +643,7 @@ svg text[x] {
   --crop: -3.633084% auto auto -1.059322%;
   --photo-width: 101.483054%;
   --photo-height: 107.266168%;
-  --fade: to top, black 0, transparent 113px;
+  --fade: to bottom, black 22px, transparent 102px;
 }
 .review-photo::before,
 .review-photo::after {

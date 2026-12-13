@@ -3,7 +3,7 @@ const masthead = document.querySelector(".masthead");
 const header = masthead.querySelector(".masthead-panel");
 const layouts = {
   desktop: { width: 1512, height: 6100, footerTop: 5697 },
-  mobile: { width: 393, height: 6907, footerTop: 6136 },
+  mobile: { width: 393, height: 6852, footerTop: 6081 },
 };
 
 let pendingAnchor;
@@ -29,7 +29,7 @@ function fitLanding() {
     contentHeight = layout.height;
     footerTop = layout.footerTop;
     document.documentElement.dataset.layout = mode;
-    frame.src = mode + "/index.html?layout=embedded-147142762ad0";
+    frame.src = mode + "/index.html?layout=embedded-1d90e426c50b";
   }
 
   scale = Math.min(viewport, layout.width) / layout.width;
@@ -40,7 +40,7 @@ function fitLanding() {
   document.documentElement.style.setProperty("--footer-top", footerTop * scale + "px");
   // Measure only when layout changes, not on every scroll event.
   const stickyTop = parseFloat(getComputedStyle(masthead).top);
-  floatingAt = parseFloat(getComputedStyle(document.body).paddingTop) - stickyTop;
+  floatingAt = Math.max(32, parseFloat(getComputedStyle(document.body).paddingTop) - stickyTop);
   updateViewport();
 }
 

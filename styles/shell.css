@@ -14,7 +14,7 @@
 }
 
 :root[data-layout="mobile"] {
-  --header-space: calc(67px * var(--frame-scale));
+  --header-space: calc(12px * var(--frame-scale));
   --floating-width: 333px;
   --panel-width: calc(357px * var(--frame-scale));
   --panel-height: calc(57px * var(--frame-scale));
@@ -112,14 +112,8 @@ body::after {
 }
 
 @media (max-width: 767px) {
-  /* Safari can paint page content below the fixed viewport, behind its toolbar. */
   body::after {
-    --overhang: max(120px, calc(100lvh - 100svh + env(safe-area-inset-bottom, 0px)));
-    --fade: linear-gradient(transparent, black 44px);
-    bottom: calc(-1 * var(--overhang));
-    height: calc(44px + var(--overhang));
-    -webkit-mask-image: var(--fade);
-    mask-image: var(--fade);
+    content: none;
   }
 }
 
