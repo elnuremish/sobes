@@ -3,7 +3,7 @@ const masthead = document.querySelector(".masthead");
 const header = masthead.querySelector(".masthead-panel");
 const layouts = {
   desktop: { width: 1512, height: 6100, footerTop: 5697 },
-  mobile: { width: 393, height: 6852, footerTop: 6081 },
+  mobile: { width: 393, height: 6573, footerTop: 6081 },
 };
 
 let pendingAnchor;
@@ -46,7 +46,7 @@ function fitLanding() {
     contentHeight = layout.height;
     footerTop = layout.footerTop;
     document.documentElement.dataset.layout = mode;
-    frame.src = mode + "/index.html?layout=embedded-f055c0b8194c";
+    frame.src = mode + "/index.html?layout=embedded-5e93031771a3";
   }
 
   scale = Math.min(viewport, layout.width) / layout.width;

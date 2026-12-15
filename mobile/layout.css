@@ -19,7 +19,7 @@ body {
 .landing-stage {
   position: relative;
   width: 393px;
-  height: 6852px;
+  height: 6573px;
   overflow: hidden;
   background: transparent;
 }
@@ -2018,7 +2018,7 @@ body {
   position: absolute;
   inset: auto;
   left: 18px;
-  top: 420px;
+  top: 141px;
   width: 183px;
   height: 94px;
   margin: 0;
@@ -2120,7 +2120,7 @@ body {
   position: absolute;
   inset: auto;
   left: 20px;
-  top: 557px;
+  top: 278px;
   width: 353px;
   height: 98px;
   margin: 0;
@@ -2195,7 +2195,7 @@ body {
   position: absolute;
   inset: auto;
   left: 20px;
-  top: 697px;
+  top: 418px;
   width: 204px;
   height: 54px;
   margin: 0;
@@ -2209,7 +2209,7 @@ body {
   left: 0px;
   top: 6081px;
   width: 393px;
-  height: 771px;
+  height: 492px;
   margin: 0;
 }
 .page-content {
@@ -2226,12 +2226,12 @@ body {
   left: 0px;
   top: 0px;
   width: 393px;
-  height: 6852px;
+  height: 6573px;
   margin: 0;
 }
 .landing-frame {
   width: 393px;
-  height: 6852px;
+  height: 6573px;
   position: absolute;
   left: 0px;
   top: 0px;
