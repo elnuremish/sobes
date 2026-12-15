@@ -271,26 +271,36 @@ function initializeFaq() {
     return control;
   });
 
-  function toggle(control) {
-    const { button, answer, questionHeight } = control;
-    const opening = button.getAttribute("aria-expanded") !== "true";
-    button.setAttribute("aria-expanded", String(opening));
-    answer.hidden = false;
-    cancelAnimationFrame(control.animation);
+  let animation;
+  function toggle(selected) {
+    cancelAnimationFrame(animation);
+    const expand = selected.button.getAttribute("aria-expanded") !== "true";
+    const changes = [];
+    for (const control of controls) {
+      const { button, answer, questionHeight } = control;
+      const opening = expand && control === selected;
+      if (!opening && answer.hidden) continue;
+      button.setAttribute("aria-expanded", String(opening));
+      answer.setAttribute("aria-hidden", String(!opening));
+      answer.hidden = false;
+      const to = questionHeight + (opening ? 6 + answer.offsetHeight : 0);
+      changes.push({ control, opening, from: control.height, to });
+    }
 
-    const from = control.height;
-    const to = questionHeight + (opening ? 6 + answer.offsetHeight : 0);
+    // Resize the outgoing and incoming answers together, even on rapid taps.
     const start = performance.now();
     const duration = reducedMotion.matches ? 0 : 340;
-
     function animate(now) {
       const t = duration ? Math.min(1, Math.max(0, now - start) / duration) : 1;
       const progress = t * t * (3 - 2 * t);
-      control.height = from + (to - from) * progress;
-      answer.style.opacity = Math.min(1, (control.height - questionHeight) / 32);
+      for (const { control, opening, from, to } of changes) {
+        control.height = from + (to - from) * progress;
+        const visibleHeight = control.height - control.questionHeight;
+        control.answer.style.opacity = Math.min(1, visibleHeight / 32);
+        if (t === 1) control.answer.hidden = !opening;
+      }
       layoutFaq();
-      if (t < 1) control.animation = requestAnimationFrame(animate);
-      else answer.hidden = !opening;
+      if (t < 1) animation = requestAnimationFrame(animate);
     }
     animate(start);
   }

@@ -473,8 +473,7 @@ svg text[x] {
   height: 50px;
 }
 
-.brand-wordmark,
-.brand-wordmark-2 {
+.brand-wordmark {
   object-fit: contain;
 }
 

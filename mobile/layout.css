@@ -14,7 +14,7 @@ body {
 }
 body {
   font-family: system-ui, sans-serif;
-  background: #fff;
+  background: #171717;
 }
 .landing-stage {
   position: relative;
@@ -1877,17 +1877,6 @@ body {
   top: 5491px;
   width: 357px;
   height: 578px;
-  margin: 0;
-}
-.brand-wordmark-2 {
-  overflow: visible;
-  opacity: 0.4000000059604645;
-  position: absolute;
-  inset: auto;
-  left: 15px;
-  top: 265px;
-  width: 363px;
-  height: 107px;
   margin: 0;
 }
 .support-label {
