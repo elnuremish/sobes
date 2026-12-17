@@ -1,8 +1,0 @@
-/* Geist 1.401 matches the glyph metrics stored in the Figma source. */
-@font-face {
-  font-family: Geist;
-  src: url("geist-1.401.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: block;
-}

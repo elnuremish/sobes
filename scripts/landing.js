@@ -1,47 +1,39 @@
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+function setupMenu() {
+  const menu = document.querySelector("#menu");
+  const trigger = document.querySelector(".menu-icon");
+  const panel = menu.querySelector(".menu-panel");
 
-function initializeCompanyMarquee() {
-  const track = document.querySelector(".company-marquee-track");
-  const group = track.firstElementChild;
-  // Two identical halves, each wide enough to fill the desktop strip.
-  for (let i = 1; i < 4; i++) {
-    const copy = group.cloneNode(true);
-    copy.classList.add("company-marquee-repeat");
-    copy.setAttribute("aria-hidden", "true");
-    track.append(copy);
-  }
-}
+  trigger.addEventListener("click", () => {
+    menu.showModal();
+    menu.focus({ preventScroll: true });
+    trigger.setAttribute("aria-expanded", "true");
+    panel.scrollTop = 0;
+    panel.getBoundingClientRect();
+    menu.classList.add("is-open");
+  });
 
-function initializeStats() {
-  const section = document.querySelector(".stats");
-  const cards = [...section.querySelectorAll("[data-stat]")];
-  let active = 0;
-
-  function highlight(next) {
-    if (next === active || !cards[next]) return;
-    cards[active].classList.remove("is-active");
-    cards[next].classList.add("is-active");
-    active = next;
+  async function closeMenu(anchor) {
+    if (!menu.classList.contains("is-open")) return;
+    menu.classList.remove("is-open");
+    await Promise.allSettled(panel.getAnimations().map((animation) => animation.finished));
+    menu.close();
+    trigger.setAttribute("aria-expanded", "false");
+    if (anchor) document.getElementById(anchor)?.scrollIntoView();
   }
 
-  const { top, height } = section.getBoundingClientRect();
-  const start = top + scrollY;
-  if (parent === window) {
-    const horizontal = document.documentElement.dataset.variant === "desktop";
-    const update = () => {
-      const travel = height + (horizontal ? innerHeight * 0.72 : 0);
-      const progress = (scrollY + innerHeight / 2 - start - height / 2) / travel + 0.5;
-      highlight(Math.max(0, Math.min(cards.length - 1, Math.floor(progress * cards.length))));
-    };
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    update();
-  } else {
-    window.addEventListener("message", ({ source, data }) => {
-      if (source === parent && data?.type === "sobes-stat") highlight(data.index);
-    });
-    parent.postMessage({ type: "sobes-stats", top: start, height, count: cards.length }, "*");
-  }
+  menu.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeMenu();
+  });
+  menu.addEventListener("click", (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link) {
+      event.preventDefault();
+      closeMenu(link.hash.slice(1));
+    } else if (event.target === menu || event.target.closest(".menu-close")) {
+      closeMenu();
+    }
+  });
 }
 
 function pauseOffscreenMedia() {
@@ -60,382 +52,64 @@ function pauseOffscreenMedia() {
     .forEach((el) => observer.observe(el));
 }
 
-function connectEmbeddedLayout() {
-  if (window.parent === window) return;
-
-  document.documentElement.classList.add("landing-embedded");
-  window.addEventListener("message", (event) => {
-    if (event.source !== window.parent || event.data?.type !== "sobes-scroll-to") return;
-    const target = Array.from(document.querySelectorAll("[data-section]")).find(
-      (section) => section.dataset.section === event.data.anchor,
-    );
-    if (!target) return;
-
-    window.parent.postMessage(
-      {
-        type: "sobes-anchor",
-        top: target.getBoundingClientRect().top + window.scrollY,
-      },
-      "*",
-    );
-  });
-}
-
-function createPagination(container, labels, getCurrent, move) {
-  labels.forEach((label, index) => {
-    const dot = document.createElement("button");
-    dot.type = "button";
-    dot.setAttribute("aria-label", label);
-    dot.onclick = () => {
-      const delta = index - getCurrent();
-      if (!delta) return;
-      const wrapped = delta - Math.sign(delta) * labels.length;
-      move(Math.abs(wrapped) < Math.abs(delta) ? wrapped : delta);
-    };
-    container.append(dot);
-  });
-}
-
-function bindCarouselInput(carousel, selector, move, quickSwipe = false) {
-  let start;
-  carousel.addEventListener("keydown", (event) => {
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-    event.preventDefault();
-    move(event.key === "ArrowRight" ? 1 : -1);
-  });
-  carousel.addEventListener("pointerdown", (event) => {
-    if (!event.isPrimary || event.button !== 0 || !event.target.closest(selector)) return;
-    start = event;
-    carousel.setPointerCapture(event.pointerId);
-  });
-  carousel.addEventListener("pointercancel", () => {
-    start = null;
-  });
-  // Respond during the gesture, once per swipe. Leave vertical scrolling native.
-  if (quickSwipe) {
-    carousel.addEventListener("pointermove", (event) => {
-      if (event.pointerId !== start?.pointerId) return;
-      const dx = event.clientX - start.clientX;
-      const dy = event.clientY - start.clientY;
-      if (Math.abs(dx) < Math.max(18, Math.abs(dy) * 1.2)) return;
-      start = null;
-      move(dx < 0 ? 1 : -1);
-    });
+function setupMarquee() {
+  const track = document.querySelector(".company-marquee-track");
+  // Each half of the loop spans the full desktop strip.
+  for (let i = 1; i < 4; i++) {
+    const copy = track.firstElementChild.cloneNode(true);
+    copy.setAttribute("aria-hidden", "true");
+    track.append(copy);
   }
-  carousel.addEventListener("pointerup", (event) => {
-    if (event.pointerId !== start?.pointerId) return;
-    const dx = event.clientX - start.clientX;
-    const dy = event.clientY - start.clientY;
-    const slot = Number(start.target.closest(selector).dataset.position);
-    start = null;
-    if (Math.abs(dx) > Math.max(quickSwipe ? 14 : 35, Math.abs(dy))) move(dx < 0 ? 1 : -1);
-    else if (slot && Math.hypot(dx, dy) < 8) move(slot);
-  });
 }
 
-function initializeRoleCarousel() {
-  const section = document.querySelector("[data-role-carousel]");
-  const track = section.querySelector(".role-cards");
-  const action = section.querySelector(".role-action");
-  const dots = section.querySelector(".role-pagination");
-  const otherRole = ["other", "Другое направление"];
-  const frontend = ["frontend", "Frontend-разработчик"];
-  const roles = [
-    ["design", "Продуктовый дизайнер"],
-    ["backend", "Backend-разработчик"],
-    ...(dots ? [frontend, otherRole] : [otherRole, frontend]),
-  ];
-  let current = 0;
-  const cards = roles.map(([key, label]) => {
-    const card = document.createElement("div");
-    card.className = "role-card";
-    card.dataset.role = key;
-    card.innerHTML = `
-      <img class="role-flag" src="../media/roles/${key}.webp" alt="" draggable="false" decoding="async">
-      <div class="role-fade"></div>
-      ${
-        key === "other"
-          ? '<span class="role-badge role-plus"><img src="../media/roles/imgVector.svg" alt="Другое направление" draggable="false"></span>'
-          : '<span class="role-badge">' + label + "</span>"
-      }`;
-    track.append(card);
-    return card;
-  });
+function setupScroll() {
+  const header = document.querySelector(".masthead");
+  const stats = document.querySelector(".stats");
+  const cards = [...stats.children];
+  let center, travel;
+  let active = cards[0];
 
-  if (dots)
-    createPagination(
-      dots,
-      roles.map(([, label]) => label),
-      () => current,
-      move,
-    );
+  function update() {
+    const floating = header.classList.contains("is-floating");
+    if (floating ? scrollY < 20 : scrollY >= 34) header.classList.toggle("is-floating", !floating);
 
-  function position(x) {
-    return `translate(calc(${x} * var(--step)), ${x ? "var(--drop)" : "0px"})`;
+    const progress = (scrollY - center) / travel + 0.5;
+    const index = Math.floor(progress * cards.length);
+    const next = cards[Math.max(0, Math.min(index, cards.length - 1))];
+    if (next === active) return;
+    active.classList.remove("is-active");
+    next.classList.add("is-active");
+    active = next;
   }
 
-  function move(step) {
-    current = (current + step + cards.length) % cards.length;
-    cards.forEach((card, i) => {
-      const offset = (i - current + cards.length) % cards.length;
-      const slot = offset === cards.length - 1 ? -1 : offset;
-      const previous = Number(card.dataset.position);
-      const from = getComputedStyle(card).transform;
-      card.getAnimations().forEach((animation) => animation.cancel());
-      card.dataset.position = slot;
-      card.style.transform = position(slot);
-      card.setAttribute("aria-hidden", String(slot !== 0));
-      dots?.children[i].setAttribute("aria-current", String(slot === 0));
-      if (!step || reducedMotion.matches) return;
-      // The fourth card stays outside the frame on the side it enters from.
-      const start = previous === 2 ? position(2 * Math.sign(step)) : from;
-      const end = slot === 2 ? position(-2 * Math.sign(step)) : position(slot);
-      card.animate([{ transform: start }, { transform: end }], {
-        duration: dots ? 260 : 380,
-        easing: "cubic-bezier(.22,.7,.25,1)",
-      });
-    });
-    const [key, label] = roles[current];
-    const other = key === "other";
-    action.textContent = other ? label : "Попробовать бесплатно";
-    action.href = other ? "https://t.me/elnuremish" : "#mentors";
-    action.target = other ? "_blank" : "_self";
-    action.rel = "noopener noreferrer";
-    action.setAttribute("aria-label", other ? label : action.textContent + " — " + label);
+  function measure() {
+    const { top, height } = stats.getBoundingClientRect();
+    center = top + scrollY + (height - innerHeight) / 2;
+    travel = height + (mobile.matches ? 0 : innerHeight * 0.72);
+    update();
   }
 
-  action.addEventListener("click", (event) => {
-    const [key] = roles[current];
-    if (key === "other") return;
-    event.preventDefault();
-    const mentors = document.querySelector(".mentor-carousel");
-    const target = mentors.querySelector('[data-mentor="' + key + '"]');
-    const step = Number(target.dataset.position);
-    if (step) mentors.dispatchEvent(new CustomEvent("select-mentor", { detail: step }));
-    if (window.parent === window) mentors.scrollIntoView();
-    else
-      window.parent.postMessage(
-        {
-          type: "sobes-anchor",
-          top: mentors.getBoundingClientRect().top + scrollY,
-        },
-        "*",
-      );
-  });
-  section.querySelectorAll(".role-controls button").forEach((button, index) => {
-    button.onclick = () => move(index ? 1 : -1);
-  });
-  bindCarouselInput(section, ".role-card", move, Boolean(dots));
-  move(0);
+  new ResizeObserver(measure).observe(stats);
+  window.addEventListener("resize", measure);
+  window.addEventListener("scroll", update, { passive: true });
+  measure();
 }
 
-function initializeFaq() {
-  const faq = document.querySelector("[data-landing-section]");
-  const footer = document.querySelector("[data-landing-footer]");
-  const page = faq.parentElement;
-  const originalHeight = page.offsetHeight;
-  const footerTop = footer.offsetTop;
-  const faqHeight = faq.offsetHeight;
-  const controls = [...faq.querySelectorAll("[data-faq-answer]")].map((row, index) => {
-    const button = row.firstElementChild;
-    const originalHeight = row.offsetHeight;
-    const existingAnswer = button.nextElementSibling;
-    const answer = existingAnswer || document.createElement("span");
-    if (!existingAnswer) {
-      answer.className = "faq-extra-answer";
-      answer.textContent = row.dataset.faqAnswer;
-      answer.hidden = true;
-      row.append(answer);
-    }
-    answer.id = "faq-answer-" + (index + 1);
-    button.setAttribute("role", "button");
-    button.tabIndex = 0;
-    button.setAttribute("aria-controls", answer.id);
-    button.setAttribute("aria-expanded", String(Boolean(existingAnswer)));
-    button.classList.add("faq-question");
-    const control = {
-      row,
-      button,
-      answer,
-      originalHeight,
-      height: originalHeight,
-      originalTop: row.offsetTop,
-      questionHeight: button.offsetHeight,
-    };
-    button.addEventListener("click", () => toggle(control));
-    button.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      toggle(control);
-    });
-    return control;
-  });
-
-  let animation;
-  function toggle(selected) {
-    cancelAnimationFrame(animation);
-    const expand = selected.button.getAttribute("aria-expanded") !== "true";
-    const changes = [];
-    for (const control of controls) {
-      const { button, answer, questionHeight } = control;
-      const opening = expand && control === selected;
-      if (!opening && answer.hidden) continue;
-      button.setAttribute("aria-expanded", String(opening));
-      answer.setAttribute("aria-hidden", String(!opening));
-      answer.hidden = false;
-      const to = questionHeight + (opening ? 6 + answer.offsetHeight : 0);
-      changes.push({ control, opening, from: control.height, to });
-    }
-
-    // Resize the outgoing and incoming answers together, even on rapid taps.
-    const start = performance.now();
-    const duration = reducedMotion.matches ? 0 : 340;
-    function animate(now) {
-      const t = duration ? Math.min(1, Math.max(0, now - start) / duration) : 1;
-      const progress = t * t * (3 - 2 * t);
-      for (const { control, opening, from, to } of changes) {
-        control.height = from + (to - from) * progress;
-        const visibleHeight = control.height - control.questionHeight;
-        control.answer.style.opacity = Math.min(1, visibleHeight / 32);
-        if (t === 1) control.answer.hidden = !opening;
+function setupFaq() {
+  const questions = document.querySelectorAll("#faq button");
+  for (const question of questions) {
+    question.onclick = () => {
+      const expand = question.getAttribute("aria-expanded") === "false";
+      for (const button of questions) {
+        button.setAttribute("aria-expanded", String(expand && button === question));
       }
-      layoutFaq();
-      if (t < 1) animation = requestAnimationFrame(animate);
-    }
-    animate(start);
-  }
-
-  function layoutFaq() {
-    let offset = 0;
-    for (const { row, height, originalTop, originalHeight } of controls) {
-      row.style.top = originalTop + offset + "px";
-      row.style.height = height + "px";
-      offset += height - originalHeight;
-    }
-    offset = Math.round(offset);
-    faq.style.height = faqHeight + offset + "px";
-    footer.style.top = footerTop + offset + "px";
-    page.style.height = originalHeight + offset + "px";
-    document.querySelector(".landing-stage").style.height = page.style.height;
-    window.parent.postMessage(
-      {
-        type: "sobes-layout-height",
-        height: originalHeight + offset,
-        footer: footerTop + offset,
-      },
-      "*",
-    );
+    };
   }
 }
 
-function initializeMentors() {
-  const carousel = document.querySelector(".mentor-carousel");
-  const cards = [...carousel.querySelectorAll(".mentor-card")];
-  for (const card of cards) {
-    const photo = card.querySelector(".mentor-photo");
-    card.querySelector(".mentor-bottom-blur").append(photo.cloneNode());
-  }
-  const pagination = carousel.querySelector(".mentor-pagination");
-  let current = 0;
-  function move(direction) {
-    current = (current + direction + cards.length) % cards.length;
-    cards.forEach((card, index) => {
-      const previous = Number(card.dataset.position);
-      const offset = (index - current + cards.length) % cards.length;
-      const position = offset === cards.length - 1 ? -1 : offset;
-      const from = getComputedStyle(card).transform;
-      card.getAnimations().forEach((animation) => animation.cancel());
-      card.dataset.position = position;
-      card.setAttribute("aria-hidden", String(position !== 0));
-      if (pagination)
-        pagination.children[index].setAttribute("aria-current", String(position === 0));
-      if (!direction || reducedMotion.matches) return;
-
-      // The card crossing the loop boundary enters from the outer edge.
-      const entering = Math.abs(previous - position) === 2;
-      const initial = entering
-        ? { transform: "translate(" + position * 200 + "%, var(--slide-drop))", opacity: 0 }
-        : { transform: from };
-      card.animate([initial, { transform: getComputedStyle(card).transform, opacity: 1 }], {
-        duration: pagination ? 260 : 380,
-        easing: "cubic-bezier(.22,.7,.25,1)",
-      });
-    });
-  }
-
-  if (pagination) {
-    const labels = cards.map((card) => card.querySelector(".mentor-role").textContent);
-    createPagination(pagination, labels, () => current, move);
-  } else {
-    carousel.querySelector(".previous-slide").onclick = () => move(-1);
-    carousel.querySelector(".next-slide").onclick = () => move(1);
-  }
-  carousel.addEventListener("select-mentor", (event) => move(event.detail));
-  bindCarouselInput(carousel, ".mentor-card", move, Boolean(pagination));
-  move(0);
-}
-
-function initializeReviews() {
-  const section = document.querySelector(".testimonials");
-  const track = section.querySelector(".review-track");
-  const mobile = document.documentElement.dataset.variant === "mobile";
-  const tracks = [track];
-  const edge = section.querySelector(".review-edge");
-  if (edge) {
-    const copy = track.cloneNode(true);
-    copy.removeAttribute("aria-live");
-    edge.append(copy);
-    tracks.push(copy);
-  }
-  let pending = 0;
-  let moving = false;
-
-  function updateVisibility() {
-    [...track.children].forEach((card, i) => {
-      card.setAttribute("aria-hidden", String(i >= (mobile ? 1 : 3)));
-    });
-  }
-
-  async function move(step) {
-    pending += step;
-    if (moving) return;
-    moving = true;
-    while (pending) {
-      const direction = Math.sign(pending);
-      pending -= direction;
-      // Rotate the offscreen card before moving back, or after moving forward.
-      if (direction < 0) tracks.forEach((row) => row.prepend(row.lastElementChild));
-      if (!reducedMotion.matches) {
-        const [first, second] = track.children;
-        const shift = `translateX(${first.offsetLeft - second.offsetLeft}px)`;
-        const transforms = direction > 0 ? ["none", shift] : [shift, "none"];
-        const targets = mobile ? [...track.children] : tracks;
-        const animations = targets.map((card) =>
-          card.animate(
-            { transform: transforms },
-            { duration: 420, easing: "cubic-bezier(.25,.75,.25,1)" },
-          ),
-        );
-        await Promise.allSettled(animations.map((animation) => animation.finished));
-      }
-      if (direction > 0) tracks.forEach((row) => row.append(row.firstElementChild));
-      updateVisibility();
-    }
-    moving = false;
-  }
-
-  section.querySelectorAll("[data-step]").forEach((button) => {
-    button.addEventListener("click", () => move(Number(button.dataset.step)));
-  });
-  bindCarouselInput(section, ".review-track", move);
-  updateVisibility();
-}
-
-connectEmbeddedLayout();
-initializeStats();
-initializeCompanyMarquee();
+const mobile = matchMedia("(max-width: 767px)");
+setupMenu();
+setupFaq();
+setupMarquee();
+setupScroll();
 pauseOffscreenMedia();
-initializeMentors();
-initializeRoleCarousel();
-initializeReviews();
-initializeFaq();

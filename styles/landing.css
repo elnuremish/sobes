@@ -1,0 +1,372 @@
+@font-face {
+  font-family: Geist;
+  src: url("../fonts/geist-1.401.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Scale the 1512 and 393 layouts proportionally, without measuring the viewport in JS. */
+:root {
+  --ink: #171717;
+  --paper: #f4f4f4;
+  --accent: #fe3d22;
+  --gap: 1.2rem;
+  --radius: 3rem;
+  --page: 151.2rem;
+  font-size: min(10px, 100vw / 151.2);
+  background: var(--paper);
+  color: var(--ink);
+  scroll-padding-top: 9rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, p, ul { margin: 0; }
+body {
+  font: 400 1.8rem/1 Geist, -apple-system, sans-serif;
+  letter-spacing: -0.03em;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  background: var(--paper);
+}
+ul { padding: 0; list-style: none; }
+img, video { display: block; }
+a { color: inherit; text-decoration: none; }
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  max-width: var(--page);
+  margin: auto;
+  padding: var(--gap) 4rem 7rem;
+}
+main > * {
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  min-height: 34.8rem;
+  background: white;
+}
+h1 {
+  margin: 0 2.8rem 2.2rem;
+  max-width: 74rem;
+  font-size: 6.4rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+.action {
+  display: grid;
+  place-items: center;
+  height: 6.8rem;
+  border-radius: 2rem;
+  background: var(--ink);
+  color: white;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.hero .action { width: 25%; }
+.hero-video {
+  width: 100%;
+  height: 74.4rem;
+  object-fit: cover;
+  pointer-events: none;
+}
+.intro {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 32rem;
+  padding: 2rem;
+  color: white;
+  background: var(--accent) url("../media/accent-gradient.svg") center / 100% 100%;
+}
+.intro p {
+  position: relative;
+  max-width: 80rem;
+  font-size: 3.6rem;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.company-marquee {
+  --company-gap: 7.4rem;
+  --fade: 3.6rem;
+  height: 6.7rem;
+  background: white;
+  mask-image: linear-gradient(90deg, transparent, black var(--fade), black calc(100% - var(--fade)), transparent);
+}
+.company-marquee-track, .company-marquee-group {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  height: 100%;
+}
+.company-marquee-track { animation: marquee 44s linear infinite; }
+.company-marquee-group { gap: var(--company-gap); padding-right: var(--company-gap); }
+.company-marquee img { width: 6.8rem; filter: grayscale(1); opacity: 0.38; }
+.company-marquee :is([src$="/yandex.svg"], [src$="/vk.svg"]) { width: 2.6rem; }
+.company-marquee :is([src$="/tbank.svg"], [src$="/2gis.svg"]) { width: 7.6rem; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+.stats, #pricing {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+  border-radius: 0;
+}
+.stats p {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 28.2rem;
+  padding: 2.4rem;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: white;
+  font-size: 2.4rem;
+  letter-spacing: -0.03em;
+  transition: color 320ms;
+}
+.stats strong {
+  font-weight: 500;
+  font-size: 11.4rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.stats small { font: 400 0.28em Geist, sans-serif; letter-spacing: -0.03em; }
+.stats strong, .stats span { position: relative; }
+.stats .is-active { color: white; }
+.intro::before, .stats p::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  transform-origin: top left;
+}
+.stats p::before {
+  background: var(--accent) url("../media/accent-gradient.svg") center / 100% 100%;
+  opacity: 0;
+  transition: opacity 320ms;
+}
+.stats .is-active::before { opacity: 1; }
+.intro::before, .stats .is-active::before {
+  animation: drift 32s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from { transform: scale(1.05, 1.1); }
+  to { transform: translate(-40%, -31.5%) scale(1.4, 1.35); }
+}
+.intro.offscreen::before, .stats.offscreen p::before, .offscreen .company-marquee-track {
+  animation-play-state: paused;
+}
+
+.plan {
+  --curve: 5rem;
+  --tint: #f7ece7;
+  text-align: center;
+}
+.practice {
+  --tint: #efefef;
+  padding: 0.4rem;
+  background: var(--accent);
+  border-radius: var(--curve) var(--curve) 3rem 3rem;
+  color: white;
+}
+.practice p { margin: 2rem auto 1.6rem; opacity: 0.8; }
+.full { --tint: #faf4e9; }
+.plan-content {
+  color: var(--ink);
+  background: white;
+  border-radius: var(--curve);
+  overflow: hidden;
+}
+.plan picture { display: block; height: 57.2rem; }
+.plan img { width: 100%; height: 61.2rem; object-fit: cover; }
+.practice img { height: 63.8rem; }
+.plan-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 39.4rem;
+  padding: 4rem 1rem 1rem;
+  background: linear-gradient(var(--tint), white 40%);
+  border-radius: var(--curve);
+}
+.practice .plan-panel { min-height: 38.6rem; }
+.plan h2 {
+  font-size: 6.4rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.plan small { font-size: 0.5em; font-weight: 400; letter-spacing: normal; }
+.plan ul { display: grid; gap: 1.2rem; margin: 3.2rem auto; opacity: 0.4; }
+.narrow { display: none; }
+.plan .action {
+  margin-top: auto;
+  height: 7.8rem;
+  border-radius: var(--curve);
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid rgb(0 0 0 / 10%);
+}
+@media (hover: hover) {
+  .action:hover { background: var(--accent); }
+  .plan .action:hover { background: var(--ink); color: white; }
+}
+
+/* The answers expand in normal flow, including when a different question closes. */
+#faq {
+  display: grid;
+  gap: 4rem;
+  margin: 5.8rem auto 0;
+  width: min(100%, 75.6rem);
+  background: white;
+  color: #1b263b;
+  padding: 3rem 2.2rem;
+  letter-spacing: -0.02em;
+}
+#faq button {
+  position: relative;
+  width: 100%;
+  padding-right: 2.8rem;
+  font-weight: 600;
+  text-align: left;
+  line-height: 2.3rem;
+}
+#faq button::before, #faq button::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0.3rem;
+  width: 1.3rem;
+  height: 0.2rem;
+  background: var(--ink);
+  border-radius: 1px;
+  transition: transform 300ms;
+}
+#faq [aria-expanded="false"]::after { transform: rotate(90deg); }
+.answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition: grid-template-rows 340ms, opacity 240ms, visibility 340ms;
+}
+[aria-expanded="true"] + .answer {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  opacity: 1;
+}
+.answer p {
+  overflow: hidden;
+  font-size: 1.6rem;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 2.1rem;
+}
+.answer p::before { content: ""; display: block; height: 0.6rem; }
+
+footer {
+  background: var(--ink);
+  color: rgb(255 255 255 / 40%);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.footer-inner {
+  margin: auto;
+  max-width: var(--page);
+  min-height: 40.3rem;
+  padding: 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.contacts, .legal, .terms { display: flex; }
+.contacts { gap: 11rem; }
+.contacts nav { display: grid; gap: 1.2rem; }
+.contacts a { width: fit-content; transition: color 200ms; }
+.contacts a:hover, .contacts a:focus-visible { color: white; }
+.contacts p a { display: block; margin-top: 0.4rem; font-weight: 500; }
+.legal {
+  align-items: flex-end;
+  justify-content: space-between;
+  font-size: 1.4rem;
+  letter-spacing: -0.03em;
+}
+.terms { gap: 3rem; }
+
+@media (max-width: 767px) {
+  :root {
+    --page: 39.3rem;
+    font-size: min(10px, 100vw / 39.3);
+    background: var(--ink);
+    scroll-padding-top: 7.5rem;
+  }
+  main { padding: 0.6rem 1.8rem var(--gap); }
+  .hero-video, .hero, .company-marquee { margin-bottom: -0.6rem; }
+  .hero-video { order: -3; height: 28rem; }
+  .hero { display: grid; gap: 0.6rem; min-height: auto; order: -2; background: none; border-radius: 0; }
+  h1 {
+    background: white;
+    margin: 0;
+    padding: 1.4rem 10rem 1.4rem 1.4rem;
+    min-height: 19.2rem;
+    display: flex;
+    align-items: flex-end;
+    border-radius: 2rem;
+    font-size: 3.2rem;
+    line-height: 1.1;
+  }
+  .hero .action { width: 100%; height: 6.7rem; }
+  .company-marquee { order: -1; --company-gap: 3.6rem; --fade: 1.8rem; border-radius: 2rem; }
+  .intro { min-height: 35.8rem; background-image: url("../media/intro-mobile.svg"); padding: 1.4rem 1.8rem; }
+  .intro p { max-width: 26.4rem; font-size: 2.4rem; }
+  .stats, #pricing { grid-template-columns: 1fr; gap: 0.6rem; }
+  .stats p { font-size: 1.8rem; min-height: 21.2rem; padding: 1.8rem; border-radius: 2.2rem; }
+  .stats strong { font-size: 8.6rem; }
+  .plan { --curve: 3.8rem; font-size: 1.4rem; letter-spacing: -0.03em; }
+  .plan picture { height: 43.4rem; }
+  .plan img { width: 46.4rem; height: 46.4rem; margin-left: calc(50% - 23.2rem); }
+  .plan-panel { min-height: 25.2rem; padding: 2.6rem 0.8rem 0.8rem; }
+  .plan h2 { font-size: 4.9rem; }
+  .plan ul { gap: 0.9rem; margin: 2.4rem auto; }
+  .basic ul { font-size: 1.6rem; letter-spacing: -0.03em; }
+  .plan .action { height: 5.9rem; }
+  .practice { padding: 0.2rem; border-radius: var(--curve) var(--curve) 2.3rem 2.3rem; }
+  .practice .plan-panel { min-height: 26.8rem; padding-top: 2.1rem; }
+  .practice p { margin: 1.6rem auto 1.4rem; }
+  .full .plan-panel { min-height: 29.8rem; padding-top: 3rem; }
+  .wide { display: none; }
+  .narrow { display: inline; }
+  #faq { margin: 0; }
+  .footer-inner { min-height: 0; gap: 4.2rem; padding: 2.7rem 2rem 2rem; }
+  .contacts, .legal, .terms { flex-direction: column; align-items: flex-start; }
+  .contacts { font-size: 1.6rem; letter-spacing: -0.03em; gap: 1.8rem; }
+  .contacts nav { margin-bottom: 2.2rem; }
+  .contacts p { font-weight: 500; }
+  .contacts p a { font-weight: 400; margin-top: 0.6rem; }
+  .legal { gap: 4.2rem; }
+  .terms { gap: 0.6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .company-marquee { overflow-x: auto; }
+  .company-marquee-group[aria-hidden] { display: none; }
+}

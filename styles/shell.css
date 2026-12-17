@@ -1,78 +1,37 @@
-:root {
-  --frame-scale: 1;
-  --header-space: calc(40px * var(--frame-scale));
-  --floating-width: 431px;
-  --panel-width: calc(1432px * var(--frame-scale));
-  --panel-height: calc(76px * var(--frame-scale));
-  --panel-radius: calc(30px * var(--frame-scale));
-  --panel-padding: calc(30px * var(--frame-scale));
-  --brand-width: calc(154px * var(--frame-scale));
-  --menu-width: 32px;
-  --footer-top: 5697px;
-  color: #171717;
-  background: #f4f4f4;
-}
-
-:root[data-layout="mobile"] {
-  /* Keep the browser canvas dark beneath the footer during iOS overscroll. */
-  background: #171717;
-  --header-space: calc(12px * var(--frame-scale));
-  --floating-width: 333px;
-  --panel-width: calc(357px * var(--frame-scale));
-  --panel-height: calc(57px * var(--frame-scale));
-  --panel-radius: calc(16px * var(--frame-scale));
-  --panel-padding: calc(18px * var(--frame-scale));
-  --brand-width: calc(112px * var(--frame-scale));
-  --menu-width: 23px;
-}
-
-[data-layout="mobile"] body {
-  background: #f4f4f4;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-
 body {
-  position: relative;
-  margin: 0;
-  padding-top: var(--header-space);
-  font-family:
-    Geist,
-    -apple-system,
-    sans-serif;
-  font-synthesis: none;
+  padding-top: 4rem;
+  --panel-width: min(calc(100% - 8rem), 143.2rem);
+  --panel-height: 7.6rem;
+  --panel-radius: 3rem;
+  --panel-padding: 3rem;
+  --brand-width: 15.4rem;
+  --menu-width: 3.2rem;
+  --floating-width: 43.1rem;
 }
-
-.landing-content {
-  display: flow-root;
-  margin-top: calc(-1 * var(--header-space));
-}
-
-#landing {
-  display: block;
-  position: relative;
-  margin: 0 auto;
-  border: 0;
-}
-
-.footer-background {
-  position: absolute;
-  inset: var(--footer-top) 0 0;
-  background: #171717;
-  pointer-events: none;
+@media (max-width: 767px) {
+  body {
+    padding-top: 1.2rem;
+    --panel-width: min(calc(100% - 3.6rem), 35.7rem);
+    --panel-height: 5.7rem;
+    --panel-radius: 1.6rem;
+    --panel-padding: 1.8rem;
+    --brand-width: 11.2rem;
+    --menu-width: 2.3rem;
+    --floating-width: 33.3rem;
+  }
 }
 
 .masthead {
   position: sticky;
   top: 6px;
   z-index: 3;
-  height: 0;
+  height: var(--panel-height);
 }
 
 .masthead-panel {
   background: rgb(255 255 255 / 79%);
   -webkit-backdrop-filter: blur(9px);
   backdrop-filter: blur(9px);
-  box-sizing: border-box;
   position: relative;
   display: flex;
   justify-content: space-between;
@@ -85,15 +44,15 @@ body {
 }
 
 .masthead.is-floating .masthead-panel {
-  width: calc(var(--floating-width) * var(--frame-scale));
+  width: var(--floating-width);
 }
 
-[data-layout="desktop"] .masthead-panel {
+.masthead-panel {
   transform-origin: center top;
 }
 
-[data-layout="desktop"] .masthead.is-floating .masthead-panel {
-  transform: scale(0.86);
+@media (min-width: 768px) {
+  .masthead.is-floating .masthead-panel { transform: scale(0.86); }
 }
 
 .brand img {
@@ -104,7 +63,7 @@ body {
 
 .menu-icon svg {
   display: block;
-  width: calc(var(--menu-width) * var(--frame-scale));
+  width: var(--menu-width);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -138,11 +97,6 @@ body::after {
   place-items: center;
   width: 44px;
   height: 44px;
-  border: none;
-  padding: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
   appearance: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
@@ -154,12 +108,12 @@ body::after {
 }
 .menu-close:focus-visible,
 .menu-icon:focus-visible {
-  outline: 2px solid #fe3d22;
+  outline: 2px solid var(--accent);
   outline-offset: -4px;
   border-radius: 12px;
 }
 .menu-icon {
-  margin-right: calc(var(--menu-width) * var(--frame-scale) / 2 - 22px);
+  margin-right: calc(var(--menu-width) / 2 - 22px);
 }
 html:has(#menu[open]) {
   overflow: hidden;
@@ -177,6 +131,7 @@ html:has(#menu[open]) {
   padding: 0;
   background: transparent;
   color: inherit;
+  font-size: 18px;
   letter-spacing: -0.03em;
   overflow: clip;
   outline: none;
@@ -201,7 +156,6 @@ html:has(#menu[open]) {
   opacity: 1;
 }
 .menu-panel {
-  box-sizing: border-box;
   position: fixed;
   inset: 0 0 0 auto;
   width: clamp(380px, 34.06%, 515px);
@@ -239,7 +193,7 @@ html:has(#menu[open]) {
   width: 187px;
   line-height: 68px;
   border-radius: 24px;
-  background: #171717;
+  background: var(--ink);
   color: white;
   text-align: center;
   font-size: 18px;
@@ -294,13 +248,13 @@ html:has(#menu[open]) {
 }
 @media (hover: hover) {
   #menu nav a:hover {
-    color: #fe3d22;
+    color: var(--accent);
   }
   #menu .menu-contacts a:hover {
-    color: #171717;
+    color: var(--ink);
   }
   #menu .menu-try:hover {
-    background: #fe3d22;
+    background: var(--accent);
   }
 }
 @media (max-width: 767px) {

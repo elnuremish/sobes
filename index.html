@@ -1,20 +1,18 @@
 <!doctype html>
-<html lang="ru" data-layout="desktop">
+<html lang="ru">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="preload" href="fonts/geist-1.401.woff2" as="font" type="font/woff2" crossorigin />
     <title>Собес — пробное интервью</title>
-    <link rel="stylesheet" href="fonts/geist-local.css?v=5e93031771a3" />
-    <link rel="stylesheet" href="styles/shell.css?v=5e93031771a3" />
+    <link rel="preload" href="fonts/geist-1.401.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="styles/landing.css?v=bb9b844985cb" />
+    <link rel="stylesheet" href="styles/carousels.css?v=bb9b844985cb" />
+    <link rel="stylesheet" href="styles/shell.css?v=bb9b844985cb" />
   </head>
-  <body>
-    <div class="footer-background" aria-hidden="true"></div>
+  <body id="top">
     <header class="masthead">
       <div class="masthead-panel">
-        <a class="brand" href="#top" data-landing-anchor="top"
-          ><img src="media/logos/sobes.svg" alt="Собес"
-        /></a>
+        <a class="brand" href="#top"><img src="media/logos/sobes.svg" alt="Собес"></a>
         <button
           type="button"
           class="menu-icon"
@@ -50,22 +48,264 @@
         </nav>
         <a class="menu-try" href="#roles">Попробовать<span> бесплатно</span></a>
         <div class="menu-contacts">
-          <a href="https://t.me/itissobes" target="_blank" rel="noopener noreferrer"
-            >Мы в Telegram</a
-          >
-          <a href="https://dzen.ru/itissobes" target="_blank" rel="noopener noreferrer"
-            >Мы в Дзене</a
-          >
-          <a href="https://t.me/elnuremish" target="_blank" rel="noopener noreferrer"
-            >Задать вопрос</a
-          >
+          <a href="https://t.me/itissobes" target="_blank" rel="noopener noreferrer">Мы в Telegram</a>
+          <a href="https://dzen.ru/itissobes" target="_blank" rel="noopener noreferrer">Мы в Дзене</a>
+          <a href="https://t.me/elnuremish" target="_blank" rel="noopener noreferrer">Задать вопрос</a>
         </div>
       </div>
     </dialog>
-    <main class="landing-content">
-      <iframe aria-label="Собес — подготовка к интервью" id="landing"></iframe>
+
+    <main>
+      <section class="hero" aria-label="Пробное интервью">
+        <h1>Теперь можно пойти на&nbsp;собес с&nbsp;уверенностью</h1>
+        <a class="action" href="#roles">Попробовать бесплатно</a>
+      </section>
+      <video class="hero-video" autoplay muted loop playsinline disablepictureinpicture
+        preload="metadata" poster="media/interview-poster.webp" src="media/interview.mp4"
+        aria-label="Девушка проходит собеседование онлайн"></video>
+
+      <section class="intro" id="about" aria-label="О нас">
+        <p>Пройди техническое интервью с экспертом, который сам нанимает IT-специалистов.<br>
+          Получи разбор ответов и узнай, что подтянуть перед встречей с&nbsp;работодателем.</p>
+      </section>
+
+      <section id="roles" class="carousel" aria-label="Направления" tabindex="0">
+        <div class="cards">
+          <div class="card" data-role="design">
+            <img class="role-flag" src="media/roles/design.webp" loading="lazy" decoding="async" alt="">
+            <span class="role-badge">Продуктовый дизайнер</span>
+          </div>
+          <div class="card" data-role="backend">
+            <img class="role-flag" src="media/roles/backend.webp" loading="lazy" decoding="async" alt="">
+            <span class="role-badge">Backend-разработчик</span>
+          </div>
+          <div class="card" data-role="frontend">
+            <img class="role-flag" src="media/roles/frontend.webp" loading="lazy" decoding="async" alt="">
+            <span class="role-badge">Frontend-разработчик</span>
+          </div>
+          <div class="card" data-role="other">
+            <img class="role-flag" src="media/roles/other.webp" loading="lazy" decoding="async" alt="">
+            <span class="role-badge"><img src="media/roles/imgVector.svg" alt="Другое направление"></span>
+          </div>
+        </div>
+        <div class="pagination"></div>
+        <a class="action" href="#mentors" aria-live="polite" rel="noopener noreferrer">Попробовать бесплатно</a>
+        <div class="controls">
+          <button type="button" aria-label="Предыдущее направление"></button>
+          <button type="button" aria-label="Следующее направление"></button>
+        </div>
+      </section>
+
+      <div class="company-marquee">
+        <div class="company-marquee-track">
+          <ul class="company-marquee-group">
+            <li><img src="media/logos/yandex.svg" alt="Яндекс"></li>
+            <li><img src="media/logos/vk.svg" alt="VK"></li>
+            <li><img src="media/logos/avito.svg" alt="Авито"></li>
+            <li><img src="media/logos/ozon.svg" alt="Ozon"></li>
+            <li><img src="media/logos/tbank.svg" alt="Т-Банк"></li>
+            <li><img src="media/logos/2gis.svg" alt="2ГИС"></li>
+          </ul>
+        </div>
+      </div>
+
+      <section class="stats" aria-label="Результаты">
+        <p class="is-active"><strong>54%</strong><span>Учеников получают оффер</span></p>
+        <p><strong>4,8<small>/5</small></strong><span>Средняя оценка подготовки</span></p>
+        <p><strong>98%</strong><span>Понимают, что делать<br>после встречи</span></p>
+      </section>
+
+      <section id="mentors" class="carousel" aria-label="Менторы" tabindex="0">
+        <div class="cards">
+          <div class="card" data-role="design">
+            <img class="mentor-photo" src="media/photos/mentor-portrait.webp" loading="lazy" decoding="async" alt="">
+            <div class="mentor-badge">
+              <div class="logo"><img src="media/photos/drinkit-badge.webp" loading="lazy" alt=""></div>
+              <span>Продуктовый дизайнер</span>
+              <small>Дринкит</small>
+            </div>
+          </div>
+          <div class="card" data-role="frontend">
+            <img class="mentor-photo" src="media/photos/mentor-frontend-cutout.webp" loading="lazy" decoding="async" alt="">
+            <div class="mentor-badge">
+              <div class="logo"><img src="media/photos/mentor-magnit.webp" loading="lazy" alt=""></div>
+              <span>Frontend-разработчик</span>
+              <small>Магнит</small>
+            </div>
+          </div>
+          <div class="card" data-role="backend">
+            <img class="mentor-photo" src="media/photos/mentor-backend.webp" loading="lazy" decoding="async" alt="">
+            <div class="mentor-badge">
+              <div class="logo"><img src="media/photos/mentor-higgsfield.webp" loading="lazy" alt=""></div>
+              <span>Backend-разработчик</span>
+              <small>Higgsfield AI</small>
+            </div>
+          </div>
+        </div>
+        <div class="pagination"></div>
+        <a class="action" href="#pricing">Выбрать ментора</a>
+        <div class="controls">
+          <button type="button" aria-label="Предыдущий ментор"></button>
+          <button type="button" aria-label="Следующий ментор"></button>
+        </div>
+      </section>
+
+      <section id="reviews" aria-label="Отзывы" tabindex="0">
+        <div class="review-window">
+          <div class="review-track" aria-live="polite">
+            <article data-review="drinkit">
+              <header>
+                <div class="logo"><img src="media/photos/drinkit.webp" loading="lazy" alt=""></div>
+                <h2>Олег, Frontend-разработчик</h2>
+                <span>Устроился в Дринкит</span>
+              </header>
+              <p>На пробном собесе я застрял на вопросе, почему мы выбрали именно такую архитектуру. С ментором разобрали мой проект и проговорили, какие варианты у нас были и чем пришлось пожертвовать. На собесе в Дринкит я уже мог спокойно это объяснить. В итоге получил оффер!</p>
+            </article>
+            <article data-review="ceh">
+              <div class="review-photo"></div>
+              <svg class="play-icon" viewBox="0 0 85 85" aria-hidden="true">
+                <path fill-rule="evenodd" fill="#fe3d22" d="M0 42.5a42.5 42.5 0 1 0 85 0a42.5 42.5 0 1 0 -85 0M30 63L64 43 30 23Z"/>
+              </svg>
+              <header>
+                <div class="logo"><img src="media/logos/ceh.png" loading="lazy" alt=""></div>
+                <h2>Маша, UX/UI специалист</h2>
+                <span>Устроилась в ЦЕХ Дизайн</span>
+              </header>
+            </article>
+            <article data-review="higgsfield">
+              <header>
+                <div class="logo"><img src="media/photos/higgsfield.webp" loading="lazy" alt=""></div>
+                <h2>Вова, Продуктовый дизайнер</h2>
+                <span>Устроился в Higgsfield AI</span>
+              </header>
+              <p>Всегда боялся этапа с белой доской. <br>На встрече с ментором решили пару задач, и я наконец понял, как рассуждать вслух и с чего вообще начинать.</p>
+            </article>
+            <article data-review="magnit">
+              <header>
+                <div class="logo"><img src="media/photos/mentor-magnit.webp" loading="lazy" alt=""></div>
+                <h2>Олег, Продуктовый аналитик</h2>
+                <span>Устроился в Магнит</span>
+              </header>
+              <p>Я был уверен, что завалю SQL, поэтому две недели решал задачки. На пробном собесе выяснилось, что с SQL всё хорошо, а вот с продуктовыми метриками есть проблемы. Разобрали с ментором несколько кейсов из ритейла. Один из них почти в точности попался мне на интервью в Магните.</p>
+            </article>
+          </div>
+        </div>
+        <div class="controls">
+          <button type="button" aria-label="Предыдущий отзыв"></button>
+          <button type="button" aria-label="Следующий отзыв"></button>
+        </div>
+      </section>
+
+      <section id="pricing" aria-label="Тарифы">
+        <article class="plan basic">
+          <div class="plan-content">
+            <picture>
+              <source media="(max-width: 767px)" srcset="media/photos/plan-basic-mobile.webp">
+              <img src="media/photos/plan-basic-desktop.webp" loading="lazy" decoding="async" alt="">
+            </picture>
+            <div class="plan-panel">
+              <h2>4,000<small>₽</small></h2>
+              <ul>
+                <li><span class="wide">Личный план подготовки под роль</span><span class="narrow">Пробное интервью и разбор ответов</span></li>
+                <li><span class="wide">Поддержка ментора между встречами</span><span class="narrow">Рекомендации и план</span></li>
+              </ul>
+              <a class="action" href="#contacts">Выбрать</a>
+            </div>
+          </div>
+        </article>
+        <article class="plan practice">
+          <div class="plan-content">
+            <picture>
+              <source media="(max-width: 767px)" srcset="media/photos/plan-practice-mobile.webp">
+              <img src="media/photos/plan-practice-desktop.webp" loading="lazy" decoding="async" alt="">
+            </picture>
+            <div class="plan-panel">
+              <h2>9,000<small>₽</small></h2>
+              <ul>
+                <li>Пробное интервью <span class="wide">с разбором</span><span class="narrow">и разбор</span> ответов</li>
+                <li>Несколько занятий по проблемным темам</li>
+                <li>Повторная репетиция с анализом</li>
+              </ul>
+              <a class="action" href="#contacts">Выбрать</a>
+            </div>
+          </div>
+          <p>Самый популярный вариант</p>
+        </article>
+        <article class="plan full">
+          <div class="plan-content">
+            <picture>
+              <source media="(max-width: 767px)" srcset="media/photos/plan-full-mobile.webp">
+              <img src="media/photos/plan-full-desktop.webp" loading="lazy" decoding="async" alt="">
+            </picture>
+            <div class="plan-panel">
+              <h2>38,000<small>₽</small></h2>
+              <ul>
+                <li>Личный план подготовки под роль</li>
+                <li>Поддержка ментора между встречами</li>
+                <li>Репетиции нужных этапов отбора</li>
+                <li>Корректировка плана под собеседования</li>
+              </ul>
+              <a class="action" href="#contacts">Выбрать</a>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="faq" aria-label="Вопросы и ответы">
+        <div>
+          <button type="button" aria-expanded="true" aria-controls="answer-1">Как проходит пробное собеседование?</button>
+          <div class="answer" id="answer-1"><p>Ментор задаёт вопросы по твоей специальности, как на техническом интервью. После встречи вы разбираете ответы и определяете, что стоит подтянуть в первую очередь.</p></div>
+        </div>
+        <div>
+          <button type="button" aria-expanded="false" aria-controls="answer-2">Можно подготовиться к конкретной вакансии?</button>
+          <div class="answer" id="answer-2"><p>Да. Пришли ссылку на вакансию и расскажи, что уже знаешь об этапах отбора. Подберём вопросы и задачи под требования роли.</p></div>
+        </div>
+        <div>
+          <button type="button" aria-expanded="false" aria-controls="answer-3">А если меня ещё не позвали на собеседование?</button>
+          <div class="answer" id="answer-3"><p>Можно начать заранее. Выбери роль, на которую хочешь откликаться, и пройди пробное интервью, чтобы понять, к каким вопросам ты уже готов, а какие стоит потренировать.</p></div>
+        </div>
+        <div>
+          <button type="button" aria-expanded="false" aria-controls="answer-4">Кто проводит интервью?</button>
+          <div class="answer" id="answer-4"><p>Менторы, которые сами участвуют в найме IT-специалистов. Можно выбрать эксперта по своему направлению.</p></div>
+        </div>
+        <div>
+          <button type="button" aria-expanded="false" aria-controls="answer-5">Что я получу после интервью?</button>
+          <div class="answer" id="answer-5"><p>Разбор ответов с конкретными примерами: где ты объяснил решение хорошо, где не хватило аргументов и что потренировать перед следующим собесом.</p></div>
+        </div>
+        <div>
+          <button type="button" aria-expanded="false" aria-controls="answer-6">Какой тариф выбрать?</button>
+          <div class="answer" id="answer-6"><p>Возьми одно интервью, если хочешь проверить, как отвечаешь на вопросы. Пакет встреч подойдёт, если хочешь отработать замечания и попробовать ещё раз. Сопровождение — если нужна помощь с подготовкой к нескольким этапам отбора.</p></div>
+        </div>
+      </section>
     </main>
-    <script src="scripts/shell.js?v=5e93031771a3"></script>
-    <script src="scripts/wheel.js?v=5e93031771a3"></script>
+
+    <footer id="contacts">
+      <div class="footer-inner">
+        <div class="contacts">
+          <nav aria-label="Контакты">
+            <a href="https://t.me/itissobes" target="_blank" rel="noopener noreferrer">Мы в Telegram</a>
+            <a href="https://dzen.ru/itissobes" target="_blank" rel="noopener noreferrer">Мы в Дзене</a>
+            <a href="https://t.me/elnuremish" target="_blank" rel="noopener noreferrer">Написать в поддержку</a>
+          </nav>
+          <p>Если остались вопросы:<a href="mailto:sobes@gmail.com">sobes@gmail.com</a></p>
+          <p>Предложения:<a href="mailto:elnuremish@gmail.com">elnuremish@gmail.com</a></p>
+        </div>
+        <div class="legal">
+          <p>Услуги оказывает ООО «Собес»<br>
+            ИНН 9710023322 ОГРН 122948375672<br>
+            Адрес: 114506, г. Санкт-Петербург, Комсомольская, д. 14, стр. 2, помещ./ком./этаж 5/16/4<br>
+            Платформа принадлежит ООО «Собес»<br>
+            Copyright © 2026 <u>Сервис развития карьеры Собес</u>. Все права защищены.</p>
+          <div class="terms">
+            <span>Политика конфиденциальности</span>
+            <span>Пользовательское соглашение</span>
+            <span>Оферта</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <script src="scripts/landing.js?v=bb9b844985cb"></script>
+    <script src="scripts/carousels.js?v=bb9b844985cb"></script>
+    <script src="scripts/wheel.js?v=bb9b844985cb"></script>
   </body>
 </html>
