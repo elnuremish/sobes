@@ -283,8 +283,12 @@ h1 {
 }
 .answer p::before { content: ""; display: block; height: 0.6rem; }
 
-footer {
+/* Match Safari's overscroll canvas to the visible page edge. */
+:root.footer-visible, footer {
   background: var(--ink);
+}
+footer {
+  box-shadow: 0 50vh 0 50vh var(--ink);
   color: rgb(255 255 255 / 40%);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -315,7 +319,6 @@ footer {
   :root {
     --page: 39.3rem;
     font-size: min(10px, 100vw / 39.3);
-    background: var(--ink);
     scroll-padding-top: 7.5rem;
   }
   main { padding: 0.6rem 1.8rem var(--gap); }
