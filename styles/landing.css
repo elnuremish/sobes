@@ -14,7 +14,7 @@
   --radius: 3rem;
   --page: 151.2rem;
   font-size: min(10px, 100vw / 151.2);
-  background: var(--paper);
+  background: var(--ink);
   color: var(--ink);
   scroll-padding-top: 9rem;
   -webkit-text-size-adjust: 100%;
@@ -23,10 +23,20 @@
 *, *::before, *::after { box-sizing: border-box; }
 body, h1, h2, p, ul { margin: 0; }
 body {
+  position: relative;
+  isolation: isolate;
   font: 400 1.8rem/1 Geist, -apple-system, sans-serif;
   letter-spacing: -0.03em;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
+  background: inherit;
+}
+/* Keep the content light independently of the browser's overscroll canvas. */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: var(--paper);
 }
 ul { padding: 0; list-style: none; }
@@ -283,12 +293,8 @@ h1 {
 }
 .answer p::before { content: ""; display: block; height: 0.6rem; }
 
-/* Match Safari's overscroll canvas to the visible page edge. */
-:root.footer-visible, footer {
-  background: var(--ink);
-}
 footer {
-  box-shadow: 0 50vh 0 50vh var(--ink);
+  background: var(--ink);
   color: rgb(255 255 255 / 40%);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }

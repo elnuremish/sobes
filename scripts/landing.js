@@ -89,9 +89,6 @@ function setupScroll() {
     update();
   }
 
-  new IntersectionObserver(([footer]) => {
-    document.documentElement.classList.toggle("footer-visible", footer.isIntersecting);
-  }).observe(document.querySelector("footer"));
   new ResizeObserver(measure).observe(stats);
   window.addEventListener("resize", measure);
   window.addEventListener("scroll", update, { passive: true });
