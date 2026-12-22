@@ -226,32 +226,6 @@
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
-.review-track [data-review="ceh"] { min-height: 58.2rem; color: white; }
-[data-review="ceh"] h2 { opacity: 1; }
-[data-review="ceh"] span { opacity: 0.6; }
-.play-icon {
-  position: absolute;
-  width: 8.5rem;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-.review-photo {
-  position: absolute;
-  inset: 0;
-  clip-path: inset(0 round 2.4rem);
-  background: url("../media/photos/masha-testimonial.webp") 52% 8% / 119.11% 120.73% no-repeat;
-}
-.review-photo::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 14.4rem;
-  -webkit-backdrop-filter: blur(0.87rem);
-  backdrop-filter: blur(0.87rem);
-  mask-image: linear-gradient(black, transparent);
-}
-
 @media (max-width: 767px) {
   .carousel {
     --card-width: 100%;
@@ -346,7 +320,4 @@
   .review-track span { font-size: 1.6rem; letter-spacing: -0.03em; }
   .review-track p { font-size: 1.8rem; margin: 1rem; }
   .review-track br { display: none; }
-  .review-photo { background-position: 71% 50%; background-size: 101.48% 107.27%; }
-  .review-photo::after { height: 10.2rem; mask-image: linear-gradient(black 2.2rem, transparent); }
-  .play-icon { width: 6.2rem; }
 }
