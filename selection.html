@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Собес — Выберите направление</title>
   <link rel="icon" type="image/svg+xml" href="media/logos/favicon.svg?v=logo-20261222">
-  <link rel="stylesheet" href="styles/selection.css?v=touch-cards-20261223">
+  <link rel="preload" href="fonts/geist-1.401.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles/selection.css?v=perf-bundle-20261223">
   <link rel="stylesheet" href="styles/loading.css">
+  <script defer src="scripts/selection.js?v=perf-bundle-20261223"></script>
+  <script defer src="scripts/loading.js?v=perf-bundle-20261223"></script>
 </head>
 <body>
   <main class="role-selection">
@@ -17,24 +20,28 @@
     <div class="selection-controls">
       <div class="choices" data-expanded="other" role="group" aria-label="Выберите направление">
         <button class="choice product" data-role="design" type="button" aria-label="Продуктовый дизайнер" aria-pressed="false">
-          <img class="art collapsed" src="media/selection/product-closed.webp" alt="">
-          <img class="art expanded" src="media/selection/product-open.webp" alt="">
+          <img class="art base-preview" src="media/selection/product-closed-preview.webp" width="300" height="354" decoding="async" fetchpriority="high" alt="">
+          <img class="art collapsed base-art" data-src="media/selection/product-closed.webp" data-srcset="media/selection/product-closed-740.webp 740w, media/selection/product-closed-1100.webp 1100w, media/selection/product-closed.webp 1356w" sizes="(max-width: 767px) 365px, min(38.3vw, 580px)" width="1356" height="1600" decoding="async" alt="">
+          <img class="art expanded" data-src="media/selection/product-open.webp" data-srcset="media/selection/product-open-740.webp 740w, media/selection/product-open-1100.webp 1100w, media/selection/product-open.webp 1356w" sizes="(max-width: 767px) 365px, min(38.3vw, 580px)" width="1356" height="1600" decoding="async" fetchpriority="low" alt="">
           <span class="blur"></span><span class="indicator"><img src="media/selection/dot.svg" alt=""></span>
           <span class="badge">Продуктовый дизайнер</span>
         </button>
         <button class="choice frontend" data-role="frontend" type="button" aria-label="Frontend-разработчик" aria-pressed="false">
-          <img class="art" src="media/selection/frontend.webp" alt="">
+          <img class="art base-preview" src="media/selection/frontend-preview.webp" width="300" height="354" decoding="async" fetchpriority="high" alt="">
+          <img class="art base-art" data-src="media/selection/frontend.webp" data-srcset="media/selection/frontend-740.webp 740w, media/selection/frontend-1100.webp 1100w, media/selection/frontend.webp 1356w" sizes="(max-width: 767px) 365px, min(38.3vw, 580px)" width="1356" height="1600" decoding="async" alt="">
           <span class="blur"></span><span class="indicator"><img src="media/selection/dot.svg" alt=""></span>
           <span class="badge">Frontend-разработчик</span>
         </button>
         <button class="choice backend" data-role="backend" type="button" aria-label="Backend-разработчик" aria-pressed="false">
-          <img class="art collapsed" src="media/selection/backend-closed.webp" alt="">
-          <img class="art expanded" src="media/selection/backend-open.webp" alt="">
+          <img class="art base-preview" src="media/selection/backend-closed-preview.webp" width="300" height="354" decoding="async" fetchpriority="high" alt="">
+          <img class="art collapsed base-art" data-src="media/selection/backend-closed.webp" data-srcset="media/selection/backend-closed-740.webp 740w, media/selection/backend-closed-1100.webp 1100w, media/selection/backend-closed.webp 1356w" sizes="(max-width: 767px) 365px, min(38.3vw, 580px)" width="1356" height="1600" decoding="async" alt="">
+          <img class="art expanded" data-src="media/selection/backend-open.webp" data-srcset="media/selection/backend-open-740.webp 740w, media/selection/backend-open-1100.webp 1100w, media/selection/backend-open.webp 1356w" sizes="(max-width: 767px) 365px, min(38.3vw, 580px)" width="1356" height="1600" decoding="async" fetchpriority="low" alt="">
           <span class="blur"></span><span class="indicator"><img src="media/selection/dot.svg" alt=""></span>
           <span class="badge">Backend-разработчик</span>
         </button>
         <button class="choice other" data-role="other" type="button" aria-label="Другое направление" aria-haspopup="dialog" aria-pressed="false">
-          <img class="art" src="media/selection/other.webp" alt="">
+          <img class="art base-preview" src="media/selection/other-preview.webp" width="300" height="354" decoding="async" fetchpriority="high" alt="">
+          <img class="art base-art" data-src="media/selection/other.webp" data-srcset="media/selection/other-740.webp 740w, media/selection/other-1100.webp 1100w, media/selection/other.webp 1356w" sizes="(max-width: 767px) 365px, min(38.3vw, 580px)" width="1356" height="1600" decoding="async" alt="">
           <span class="blur"></span><span class="indicator"><img src="media/selection/dot.svg" alt=""></span>
           <span class="plus"><img src="media/selection/plus.svg" alt=""></span>
           <span class="badge other-label" hidden></span>
@@ -73,7 +80,6 @@
           </div>
         </section>
         <button type="submit" class="next context-next">Далее</button>
-        <p class="sr-only" role="status" id="context-status"></p>
       </form>
     </div>
   </main>
@@ -103,10 +109,10 @@
       <header class="selection-heading contact-heading"><h1 tabindex="-1">Как с тобой связаться?</h1></header>
       <form class="contact-form" novalidate autocomplete="off">
         <label class="sr-only" for="contact-name">Имя</label>
-        <input id="contact-name" name="name" placeholder="имя" type="text" required maxlength="100" autocomplete="off" aria-describedby="contact-error">
+        <input id="contact-name" placeholder="имя" type="text" required maxlength="100" autocomplete="off" aria-describedby="contact-error">
         <label class="sr-only" for="contact-telegram">Телеграм</label>
-        <input id="contact-telegram" name="telegram" placeholder="телеграм" type="text" required maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="contact-error">
-        <label class="consent"><input type="checkbox" name="consent" required><span class="consent-mark" aria-hidden="true"></span><span>Согласие на обработку персональных данных</span></label>
+        <input id="contact-telegram" placeholder="телеграм" type="text" required maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="contact-error">
+        <label class="consent"><input type="checkbox" id="contact-consent" required><span class="consent-mark" aria-hidden="true"></span><span>Согласие на обработку персональных данных</span></label>
         <p id="contact-error" role="alert" hidden></p>
         <button type="submit" class="contact-submit">Записаться на консультацию</button>
       </form>
@@ -135,13 +141,11 @@
     <div class="role-list" role="group" aria-label="Основные IT-профессии"></div>
     <button class="dialog-done" type="button" disabled>Готово</button>
   </dialog>
-  <script src="scripts/selection.js?v=touch-cards-20261223"></script>
   <div class="sobes-page-loader" role="status" aria-label="Загрузка" hidden>
       <div class="loading-mark">
         <svg class="loading-ring" viewBox="0 0 140 140" aria-hidden="true"><defs><linearGradient id="page-ring-gradient" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#171717"/><stop offset="1" stop-color="#dedede"/></linearGradient></defs><circle cx="70" cy="70" r="68.5" fill="none" stroke="url(#page-ring-gradient)" stroke-width="1"/></svg>
         <img src="media/selection/loading-helmet.webp" alt="">
       </div>
     </div>
-    <script src="scripts/loading.js"></script>
 </body>
 </html>

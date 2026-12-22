@@ -1,12 +1,86 @@
 const choices = document.querySelector(".choices");
 const cards = [...choices.querySelectorAll(".choice")];
-// A synchronized copy of the exact flag artwork avoids browser-specific
-// backdrop-filter clipping and sampling artifacts inside rounded cards.
-cards.forEach(card => {
-  const blur = card.querySelector(".blur");
-  blur.setAttribute("aria-hidden", "true");
-  card.querySelectorAll(":scope > .art").forEach(art => blur.append(art.cloneNode()));
-});
+// Keep the Safari-safe blur layer synchronized, but never construct/decode
+// hidden artwork when resuming the form at a later step.
+let roleArtPrepared = false;
+let baseArtworkRequested = false;
+let baseArtworkReady = false;
+let expansionsRequested = false;
+let previewGate;
+function decodeArt(image) {
+  if (image.decode) return image.decode().catch(() => {});
+  if (image.complete) return Promise.resolve();
+  return new Promise(resolve => {
+    const finish = () => {
+      image.removeEventListener("load", finish);
+      image.removeEventListener("error", finish);
+      resolve();
+    };
+    image.addEventListener("load", finish);
+    image.addEventListener("error", finish);
+    if (image.complete) finish();
+  });
+}
+function requestArt(images) {
+  for (const image of images) {
+    image.srcset = image.dataset.srcset;
+    image.src = image.dataset.src;
+    image.removeAttribute("data-srcset");
+    image.removeAttribute("data-src");
+  }
+  return Promise.all(images.map(decodeArt));
+}
+function requestExpansions() {
+  if (!baseArtworkReady || expansionsRequested || roleScreen.hidden) return;
+  expansionsRequested = true;
+  for (const card of cards) {
+    const art = [...card.querySelectorAll(".art.expanded")];
+    if (!art.length) continue;
+    requestArt(art).then(() => {
+      if (art.every(image => image.naturalWidth)) card.classList.add("has-expanded-art");
+    });
+  }
+}
+function requestBaseArtwork() {
+  if (baseArtworkRequested || roleScreen.hidden) return;
+  baseArtworkRequested = true;
+  Promise.all(cards.map(card => {
+    const art = [...card.querySelectorAll(".base-art")];
+    return requestArt(art).then(() => {
+      if (art.every(image => image.naturalWidth)) {
+        card.classList.add("has-base-art");
+        card.querySelectorAll(".base-preview").forEach(image => image.remove());
+      }
+    });
+  })).then(() => {
+    baseArtworkReady = true;
+    requestExpansions();
+  });
+}
+function prepareRoleArt() {
+  if (!roleArtPrepared) {
+    roleArtPrepared = true;
+    const previews = [];
+    for (const card of cards) {
+      const blur = card.querySelector(".blur");
+      blur.setAttribute("aria-hidden", "true");
+      card.querySelectorAll(":scope > .art").forEach(art => blur.append(art.cloneNode()));
+      previews.push(...card.querySelectorAll(".base-preview"));
+    }
+    // Share actual preview decoding with the loader; a stalled preview should
+    // not indefinitely prevent its full-resolution replacement from starting.
+    roleScreen.previewReady = Promise.all(previews.map(decodeArt));
+    previewGate = new Promise(resolve => {
+      const timer = setTimeout(resolve, 2500);
+      roleScreen.previewReady.then(() => {
+        clearTimeout(timer);
+        resolve();
+      });
+    });
+  }
+  if (!baseArtworkRequested) previewGate.then(requestBaseArtwork);
+  requestExpansions();
+}
 const next = document.querySelector(".next");
 const status = document.querySelector("#selection-status");
 const dialog = document.querySelector(".other-dialog");
@@ -14,6 +88,7 @@ const list = document.querySelector(".role-list");
 const search = document.querySelector(".search");
 const done = document.querySelector(".dialog-done");
 const other = choices.querySelector(".other");
+const otherLabel = other.querySelector(".other-label");
 const labels = {
   design: "Продуктовый дизайнер",
   frontend: "Frontend-разработчик",
@@ -31,15 +106,23 @@ const professions = [
 let selected = null;
 let otherRole = "";
 const touchLayout = matchMedia("(hover: none)").matches;
-function expand(role) { choices.dataset.expanded = role; }
+const desktopLayout = matchMedia("(min-width: 768px)");
+function expand(role) {
+  if (choices.dataset.expanded !== role) choices.dataset.expanded = role;
+}
 function updateSelection(role, custom = "") {
+  if (role === selected && (role !== "other" || custom === otherRole)) return;
   selected = role;
   if (role === "other") otherRole = custom;
-  cards.forEach(card => card.setAttribute("aria-pressed", String(card.dataset.role === role)));
-  const label = other.querySelector(".other-label");
-  other.classList.toggle("has-role", Boolean(otherRole && role === "other"));
-  label.hidden = !(otherRole && role === "other");
-  label.textContent = otherRole;
+  for (const card of cards) {
+    const pressed = String(card.dataset.role === role);
+    if (card.getAttribute("aria-pressed") !== pressed) card.setAttribute("aria-pressed", pressed);
+  }
+  const hasOther = Boolean(otherRole && role === "other");
+  other.classList.toggle("has-role", hasOther);
+  otherLabel.hidden = !hasOther;
+  otherLabel.textContent = otherRole;
+  other.setAttribute("aria-label", hasOther ? "Другое направление: "+otherRole : "Другое направление");
   next.disabled = !role || (role === "other" && !otherRole);
   const title = role === "other" ? otherRole : labels[role];
   status.textContent = title ? "Выбрано: " + title : "";
@@ -56,7 +139,7 @@ cards.forEach(card => {
   card.addEventListener("focus", () => { if (card.matches(":focus-visible")) expand(card.dataset.role); });
   card.addEventListener("click", e => {
     const role = card.dataset.role;
-    if (touchLayout || e.pointerType === "touch" || e.detail === 0 || !matchMedia("(min-width: 768px)").matches) expand(role);
+    if (touchLayout || e.pointerType === "touch" || e.detail === 0 || !desktopLayout.matches) expand(role);
     if (role === "other") {
       search.value = "";
       renderRoles();
@@ -67,42 +150,72 @@ cards.forEach(card => {
     } else updateSelection(role);
   });
 });
-function renderRoles() {
-  const query = search.value.toLocaleLowerCase("ru").trim();
-  list.replaceChildren();
-  for (const [group, roles] of professions) {
-    const matching = roles.filter(role => role.toLocaleLowerCase("ru").includes(query));
-    if (!matching.length) continue;
+let roleGroups;
+let emptyRoleMessage;
+function ensureRoleList() {
+  if (roleGroups) return;
+  const fragment = document.createDocumentFragment();
+  roleGroups = professions.map(([group, roles]) => {
     const section = document.createElement("section");
     section.className = "role-group";
     const title = document.createElement("h3");
     title.textContent = group;
     const options = document.createElement("div");
     options.className = "role-options";
-    for (const role of matching) {
+    const entries = roles.map(role => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "role-option";
       button.textContent = role;
       button.setAttribute("aria-pressed", String(role === otherRole));
-      button.onclick = () => {
-        updateSelection("other", role);
-        list.querySelectorAll(".role-option").forEach(option => option.setAttribute("aria-pressed", String(option.textContent === role)));
-        done.disabled = false;
-      };
       options.append(button);
-    }
+      return {button, role, normalized: role.toLocaleLowerCase("ru")};
+    });
     section.append(title, options);
-    list.append(section);
-  }
-  if (!list.children.length) {
-    const message = document.createElement("p");
-    message.className = "role-empty";
-    message.textContent = "Ничего не найдено";
-    list.append(message);
+    fragment.append(section);
+    return {section, entries};
+  });
+  emptyRoleMessage = document.createElement("p");
+  emptyRoleMessage.className = "role-empty";
+  emptyRoleMessage.textContent = "Ничего не найдено";
+  emptyRoleMessage.hidden = true;
+  fragment.append(emptyRoleMessage);
+  list.replaceChildren(fragment);
+}
+function updateRoleOptionSelection() {
+  for (const {entries} of roleGroups) {
+    for (const {button, role} of entries) {
+      const pressed = String(role === otherRole);
+      if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
+    }
   }
 }
+function renderRoles() {
+  ensureRoleList();
+  const query = search.value.toLocaleLowerCase("ru").trim();
+  let anyMatch = false;
+  for (const {section, entries} of roleGroups) {
+    let groupMatches = false;
+    for (const {button, normalized} of entries) {
+      const matching = normalized.includes(query);
+      if (button.hidden === matching) button.hidden = !matching;
+      groupMatches ||= matching;
+    }
+    if (section.hidden === groupMatches) section.hidden = !groupMatches;
+    anyMatch ||= groupMatches;
+  }
+  if (emptyRoleMessage.hidden !== anyMatch) emptyRoleMessage.hidden = anyMatch;
+  updateRoleOptionSelection();
+  list.scrollTop = 0;
+}
 search.addEventListener("input", renderRoles);
+list.addEventListener("click", event => {
+  const button = event.target.closest(".role-option");
+  if (!button || !list.contains(button) || button.hidden) return;
+  updateSelection("other", button.textContent);
+  updateRoleOptionSelection();
+  done.disabled = false;
+});
 dialog.querySelector(".close").onclick = () => dialog.close();
 done.onclick = () => {
   if (otherRole) updateSelection("other", otherRole);
@@ -140,30 +253,56 @@ if (savedGoal) {
 }
 textarea.value = load("sobes-context-text") || "";
 contextForm.addEventListener("change", () => store("sobes-context-goal", contextForm.elements.goal.value));
-textarea.addEventListener("input", () => store("sobes-context-text", textarea.value));
+let contextDraftTimer;
+let contextDraftDirty = false;
+function flushContextDraft() {
+  clearTimeout(contextDraftTimer);
+  if (!contextDraftDirty || completing) return;
+  contextDraftDirty = false;
+  store("sobes-context-text", textarea.value);
+}
+textarea.addEventListener("input", () => {
+  contextDraftDirty = true;
+  clearTimeout(contextDraftTimer);
+  contextDraftTimer = setTimeout(flushContextDraft, 160);
+});
+textarea.addEventListener("blur", flushContextDraft);
+window.addEventListener("pagehide", flushContextDraft);
 contextForm.addEventListener("submit", e => {
   e.preventDefault();
   store("sobes-context-goal", contextForm.elements.goal.value);
-  store("sobes-context-text", textarea.value);
+  flushContextDraft();
   history.pushState({step: "calendar"}, "", "#calendar");
   showCurrentStep(true);
 });
+const steps = {
+  role: [roleScreen, "Собес — Выберите направление"],
+  context: [contextScreen, "Собес — Расскажи о себе"],
+  calendar: [calendarScreen, "Собес — Выбери удобное время"],
+  contact: [contactScreen, "Собес — Как с тобой связаться?"],
+};
+let currentStep = null;
 function showCurrentStep(focus = false) {
-  const atContext = location.hash === "#context" && Boolean(selected);
-  const atCalendar = location.hash === "#calendar" && Boolean(selected);
-  const atContact = location.hash === "#contact" && Boolean(selected);
   if (completing) return;
-  roleScreen.hidden = atContext || atCalendar || atContact;
-  contextScreen.hidden = !atContext;
-  calendarScreen.hidden = !atCalendar;
-  if (atCalendar) requestAnimationFrame(revealSelectedSlot);
-  contactScreen.hidden = !atContact;
-  document.title = atContact ? "Собес — Как с тобой связаться?" : atCalendar ? "Собес — Выбери удобное время" : atContext ? "Собес — Расскажи о себе" : "Собес — Выберите направление";
+  const hash = location.hash.slice(1);
+  const step = selected && Object.hasOwn(steps, hash) ? hash : "role";
+  // A history traversal can dispatch both popstate and hashchange.
+  if (currentStep === step) return;
+  if (currentStep === "context") flushContextDraft();
+  currentStep = step;
+  for (const [key, [screen]] of Object.entries(steps)) screen.hidden = key !== step;
+  const [screen, title] = steps[step];
+  document.title = title;
+  if (step === "role") {
+    if (selected && (touchLayout || !desktopLayout.matches)) expand(selected);
+    prepareRoleArt();
+  } else if (step === "calendar") {
+    ensureCalendar();
+    scheduleSlotReveal();
+  }
   if (focus) {
     window.scrollTo(0, 0);
-    if (atContact) contactScreen.querySelector("h1").focus({preventScroll: true});
-    else if (atCalendar) calendarScreen.querySelector("h1").focus({preventScroll: true});
-    else if (atContext) contextScreen.querySelector("h1").focus({preventScroll: true});
+    if (step !== "role") screen.querySelector("h1").focus({preventScroll: true});
     else cards.find(card => card.dataset.role === selected)?.focus({preventScroll: true});
   }
 }
@@ -177,14 +316,6 @@ next.onclick = () => {
 };
 window.addEventListener("popstate", () => showCurrentStep(true));
 window.addEventListener("hashchange", () => showCurrentStep());
-if (["#context", "#calendar", "#contact"].includes(location.hash)) {
-  const savedKey = load("sobes-selected-key");
-  const savedRole = load("sobes-selected-role");
-  if (savedKey === "other" && savedRole) updateSelection("other", savedRole);
-  else if (Object.hasOwn(labels, savedKey)) updateSelection(savedKey);
-  if (!selected) history.replaceState(null, "", location.pathname + location.search);
-  showCurrentStep();
-}
 
 // Demo availability only: no network request or actual booking is performed.
 const today = new Date(2026, 11, 24);
@@ -215,8 +346,17 @@ const nextMonth = calendarScreen.querySelector(".month-next");
 const days = calendarScreen.querySelector(".month-days");
 const slots = calendarScreen.querySelector(".time-slots");
 const calendarNext = calendarScreen.querySelector(".calendar-next");
-const monthFormat = new Intl.DateTimeFormat("ru",{month:"long",year:"numeric"});
-const dayFormat = new Intl.DateTimeFormat("ru",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+let monthFormat;
+let dayFormat;
+let calendarRendered = false;
+function ensureCalendar() {
+  if (calendarRendered) return;
+  monthFormat = new Intl.DateTimeFormat("ru", {month: "long", year: "numeric"});
+  dayFormat = new Intl.DateTimeFormat("ru", {weekday: "long", day: "numeric", month: "long", year: "numeric"});
+  calendarRendered = true;
+  renderDays();
+  renderSlots();
+}
 function updateSummary() {
   document.querySelector("#calendar-status").textContent = "Выбрана дата: "+dayFormat.format(chosenDate)+(chosenTime === null ? "" : ", "+timeLabel(chosenTime));
   calendarNext.disabled = chosenTime === null;
@@ -224,7 +364,7 @@ function updateSummary() {
   store("sobes-calendar-time",chosenTime === null ? "" : String(chosenTime));
 }
 function renderSlots() {
-  slots.replaceChildren();
+  const fragment = document.createDocumentFragment();
   for (const slot of availableSlots(chosenDate)) {
     const button = document.createElement("button");
     button.type = "button";
@@ -239,14 +379,21 @@ function renderSlots() {
       slots.querySelectorAll("button").forEach(el=>el.setAttribute("aria-pressed",String(Number(el.dataset.time)===chosenTime)));
       updateSummary();
     };
-    slots.append(button);
+    fragment.append(button);
   }
+  slots.replaceChildren(fragment);
   slots.scrollTop = 0;
-  revealSelectedSlot();
+  scheduleSlotReveal();
   updateSummary();
 }
+let slotRevealFrame;
+function scheduleSlotReveal() {
+  if (chosenTime === null || slotRevealFrame) return;
+  slotRevealFrame = requestAnimationFrame(revealSelectedSlot);
+}
 function revealSelectedSlot() {
-  if (chosenTime === null) return;
+  slotRevealFrame = null;
+  if (chosenTime === null || calendarScreen.hidden) return;
   const activeSlot = slots.querySelector('[data-time="'+chosenTime+'"]');
   if (activeSlot && slots.clientHeight) {
     const area = slots.getBoundingClientRect(), item = activeSlot.getBoundingClientRect();
@@ -260,7 +407,7 @@ function renderDays() {
   monthTitle.textContent = monthText.charAt(0).toUpperCase()+monthText.slice(1);
   prevMonth.disabled = viewMonth <= new Date(today.getFullYear(),today.getMonth(),1);
   nextMonth.disabled = viewMonth >= new Date(lastDay.getFullYear(),lastDay.getMonth(),1);
-  days.replaceChildren();
+  const fragment = document.createDocumentFragment();
   const first = new Date(viewMonth);
   first.setDate(1-((first.getDay()+6)%7));
   for (let i=0;i<42;i++) {
@@ -283,8 +430,9 @@ function renderDays() {
         renderSlots();
       }
     };
-    days.append(button);
+    fragment.append(button);
   }
+  days.replaceChildren(fragment);
 }
 function changeMonth(delta) {
   viewMonth = new Date(viewMonth.getFullYear(),viewMonth.getMonth()+delta,1);
@@ -299,12 +447,9 @@ calendarNext.onclick = () => {
     showCurrentStep(true);
   }
 };
-renderDays();
-renderSlots();
-
-const nameInput = contactForm.elements.name;
-const telegramInput = contactForm.elements.telegram;
-const consentInput = contactForm.elements.consent;
+const nameInput = document.getElementById("contact-name");
+const telegramInput = document.getElementById("contact-telegram");
+const consentInput = document.getElementById("contact-consent");
 const contactError = document.querySelector("#contact-error");
 const submitContact = contactForm.querySelector(".contact-submit");
 const wait = ms => new Promise(resolve=>setTimeout(resolve,ms));
@@ -313,49 +458,46 @@ function showError(message, input) {
   contactError.hidden = false;
   input.focus();
 }
-function resetApplicant() {
-  contactForm.reset();
-  contactError.hidden = true;
-  submitContact.disabled = false;
+function clearDraft() {
+  try {
+    for (const key of ["sobes-selected-role","sobes-selected-key","sobes-context-goal","sobes-context-text","sobes-calendar-date","sobes-calendar-time"]) sessionStorage.removeItem(key);
+  } catch {}
+}
+let completionVersion = 0;
+function resetCompletedForm() {
+  completing = false;
+  completionVersion++;
   otherRole = "";
   updateSelection(null);
   expand("other");
   contextForm.reset();
   textarea.value = "";
   setOpen(false);
+  contextDraftDirty = false;
+  clearTimeout(contextDraftTimer);
   chosenDate = new Date(today);
   chosenTime = null;
   viewMonth = new Date(today.getFullYear(),today.getMonth(),1);
-  renderDays(); renderSlots();
-  try {
-    for (const key of ["sobes-selected-role","sobes-selected-key","sobes-context-goal","sobes-context-text","sobes-calendar-date","sobes-calendar-time"]) sessionStorage.removeItem(key);
-  } catch {}
-}
-function returnToLanding() {
-  resetApplicant();
+  calendarRendered = false;
+  days.replaceChildren();
+  slots.replaceChildren();
+  calendarNext.disabled = true;
+  if (slotRevealFrame) cancelAnimationFrame(slotRevealFrame);
+  slotRevealFrame = null;
+  contactForm.reset();
+  contactError.hidden = true;
+  submitContact.disabled = false;
+  loadingScreen.hidden = true;
   thanksScreen.hidden = true;
   thanksScreen.classList.remove("is-leaving");
-  completing = false;
-  // The standalone preview carries the actual landing as an embedded offline document.
-  const source = document.querySelector("#preview-landing-source");
-  if (source) {
-    history.replaceState({step:"landing"},"", "#landing");
-    const frame = document.createElement("iframe");
-    frame.className = "preview-landing";
-    frame.title = "Собес — Сервис для карьерного роста";
-    frame.srcdoc = JSON.parse(source.textContent);
-    document.body.append(frame);
-    document.title = frame.title;
-    const restart = e => {
-      if (e.source !== frame.contentWindow || e.data !== "sobes-preview-start") return;
-      window.removeEventListener("message",restart);
-      frame.remove();
-      history.replaceState(null,"",location.pathname+location.search);
-      showCurrentStep();
-    };
-    window.addEventListener("message",restart);
-  } else location.replace("index.html");
+  currentStep = null;
+  history.replaceState(null, "", location.pathname + location.search);
+  showCurrentStep();
 }
+// A Back navigation after completion can restore the same form from bfcache.
+window.addEventListener("pageshow", event => {
+  if (event.persisted && completing) resetCompletedForm();
+});
 contactForm.addEventListener("input", () => { contactError.hidden = true; });
 contactForm.addEventListener("submit", async e => {
   e.preventDefault();
@@ -367,34 +509,69 @@ contactForm.addEventListener("submit", async e => {
   if (!consentInput.checked) return showError("Подтвердите согласие на обработку данных",consentInput);
   // Prototype only: no personal information is transmitted or stored.
   completing = true;
+  const version = ++completionVersion;
+  contextDraftDirty = false;
+  clearTimeout(contextDraftTimer);
+  clearDraft();
   submitContact.disabled = true;
   contactForm.reset();
   contactScreen.hidden = true;
-  loadingScreen.hidden = false;
-  await wait(1000);
-  loadingScreen.hidden = true;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reducedMotion) {
+    loadingScreen.hidden = false;
+    await wait(1000);
+    if (completionVersion !== version) return;
+    loadingScreen.hidden = true;
+  }
   thanksScreen.hidden = false;
   await wait(2000);
+  if (completionVersion !== version) return;
   thanksScreen.classList.add("is-leaving");
-  await wait(matchMedia("(prefers-reduced-motion: reduce)").matches?0:600);
-  returnToLanding();
+  if (!reducedMotion) await wait(600);
+  if (completionVersion === version) location.replace("index.html");
 });
 
 // iOS Safari leaves layout viewport tall while the software keyboard is open.
 if (window.visualViewport && matchMedia("(max-width: 767px)").matches) {
   const visual = window.visualViewport;
   const root = document.documentElement;
+  let frame;
+  let previousKeyboard = false;
+  let previousHeight;
+  let previousTop;
   const measure = () => {
+    frame = null;
     const editing = document.activeElement?.matches("textarea, input:not([type=radio]):not([type=checkbox])");
-    const keyboard = editing && visual.height < window.innerHeight - 100;
-    root.classList.toggle("keyboard-open", Boolean(keyboard));
-    if (keyboard) {
-      root.style.setProperty("--visual-height", visual.height+"px");
-      root.style.setProperty("--visual-top", visual.offsetTop+"px");
+    const keyboard = Boolean(editing && visual.height < window.innerHeight - 100);
+    if (keyboard !== previousKeyboard) {
+      root.classList.toggle("keyboard-open", keyboard);
+      previousKeyboard = keyboard;
+    }
+    if (!keyboard) return;
+    const {height, offsetTop} = visual;
+    if (height !== previousHeight) {
+      root.style.setProperty("--visual-height", height+"px");
+      previousHeight = height;
+    }
+    if (offsetTop !== previousTop) {
+      root.style.setProperty("--visual-top", offsetTop+"px");
+      previousTop = offsetTop;
     }
   };
-  visual.addEventListener("resize", measure, {passive: true});
-  visual.addEventListener("scroll", measure, {passive: true});
-  document.addEventListener("focusin", measure);
-  document.addEventListener("focusout", () => requestAnimationFrame(measure));
+  const scheduleMeasure = () => {
+    if (!frame) frame = requestAnimationFrame(measure);
+  };
+  visual.addEventListener("resize", scheduleMeasure, {passive: true});
+  visual.addEventListener("scroll", scheduleMeasure, {passive: true});
+  document.addEventListener("focusin", scheduleMeasure);
+  document.addEventListener("focusout", scheduleMeasure);
 }
+
+if (["#context", "#calendar", "#contact"].includes(location.hash)) {
+  const savedKey = load("sobes-selected-key");
+  const savedRole = load("sobes-selected-role");
+  if (savedKey === "other" && savedRole) updateSelection("other", savedRole);
+  else if (Object.hasOwn(labels, savedKey)) updateSelection(savedKey);
+  if (!selected) history.replaceState(null, "", location.pathname + location.search);
+  showCurrentStep();
+} else showCurrentStep();
