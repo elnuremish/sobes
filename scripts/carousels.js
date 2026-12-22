@@ -21,7 +21,97 @@ const prepareSlides = new IntersectionObserver((entries, observer) => {
   }
 }, { rootMargin: "500px 0px" });
 
-function bindCarousel(section, viewport, { render, select, tap }) {
+// Let the phone scroll and snap on its compositor, even when JS is busy.
+function touchStrip(viewport, onChange) {
+  const slides = [...viewport.children].filter(el => !el.classList.contains("card-copy"));
+  const count = slides.length;
+  let index = Math.max(0, slides.findIndex(el => el.dataset.position === "0"));
+  let touching = false;
+  let timer;
+
+  function edge(slide) {
+    const copy = slide.cloneNode(true);
+    copy.removeAttribute("data-position");
+    copy.setAttribute("aria-hidden", "true");
+    copy.classList.add("edge");
+    return copy;
+  }
+
+  const before = edge(slides[count - 1]);
+  const after = edge(slides[0]);
+  viewport.prepend(before);
+  viewport.append(after);
+  viewport.classList.add("touch-strip");
+  const width = () => (after.offsetLeft - before.offsetLeft) / (count + 1);
+  let step = width();
+
+  function go(slot, smooth = false) {
+    viewport.scrollTo({
+      left: (slot + 1) * step,
+      behavior: smooth && !reducedMotion.matches ? "smooth" : "instant",
+    });
+  }
+
+  function update() {
+    const position = viewport.scrollLeft / step;
+    const slot = Math.round(position) - 1;
+    const next = loop(slot, count);
+    if (next !== index) {
+      onChange(next - index, next);
+      index = next;
+    }
+    return position;
+  }
+
+  // Switch from an edge copy to its original only after scrolling has stopped.
+  function rest() {
+    clearTimeout(timer);
+    if (touching) return;
+    const position = update();
+    if (Math.abs(position - Math.round(position)) * step < 2 &&
+        (position < 0.5 || position > count + 0.5)) go(index);
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(rest, 180);
+  }
+
+  const events = new AbortController();
+  const options = { passive: true, signal: events.signal };
+  viewport.addEventListener("scroll", () => { update(); schedule(); }, options);
+  viewport.addEventListener("scrollend", rest, options);
+  viewport.addEventListener("touchstart", () => { touching = true; }, options);
+  function release() { touching = false; schedule(); }
+  viewport.addEventListener("touchend", release, options);
+  viewport.addEventListener("touchcancel", release, options);
+  go(index);
+
+  return {
+    move(delta) {
+      const slot = index + delta;
+      go(slot < -1 || slot > count ? loop(slot, count) : slot, true);
+    },
+    resize() {
+      const size = width();
+      if (step === size) return;
+      step = size;
+      go(index);
+    },
+    destroy() {
+      events.abort();
+      clearTimeout(timer);
+      viewport.classList.remove("touch-strip");
+      before.remove();
+      after.remove();
+      viewport.scrollLeft = 0;
+      return index;
+    },
+  };
+}
+
+function bindCarousel(section, viewport, { render, select, tap, touchSelect = select }) {
+  let strip;
   // All positions are in slides relative to the last completed selection.
   let stride, drop;
   let position = 0;
@@ -36,6 +126,7 @@ function bindCarousel(section, viewport, { render, select, tap }) {
   }
 
   function measure() {
+    if (strip) return strip.resize();
     const style = getComputedStyle(viewport);
     stride = viewport.getBoundingClientRect().width + parseFloat(style.columnGap);
     drop = parseFloat(style.rowGap) || 0;
@@ -102,6 +193,7 @@ function bindCarousel(section, viewport, { render, select, tap }) {
   }
 
   function advance(direction) {
+    if (strip) return strip.move(direction);
     const base = pointer || wheel ? Math.round(position) : target;
     settle(base + direction, velocity);
   }
@@ -126,7 +218,7 @@ function bindCarousel(section, viewport, { render, select, tap }) {
   }
 
   section.addEventListener("pointerdown", (event) => {
-    if (!event.isPrimary || event.button !== 0 || !viewport.contains(event.target)) return;
+    if (strip || !event.isPrimary || event.button !== 0 || !viewport.contains(event.target)) return;
     stop();
     target = position;
     pointer = {
@@ -212,14 +304,20 @@ function bindCarousel(section, viewport, { render, select, tap }) {
   function reset() {
     stop();
     position = target = 0;
-    select(0);
-    measure();
+    const last = strip?.destroy();
+    strip = null;
+    select(tap ? 0 : last ?? 0);
+    if (mobile.matches && (navigator.maxTouchPoints > 0 || matchMedia("(any-pointer: coarse)").matches)) {
+      strip = touchStrip(viewport, touchSelect);
+    } else {
+      measure();
+    }
   }
   mobile.addEventListener("change", reset);
   new ResizeObserver(measure).observe(viewport);
   prepareSlides.observe(viewport);
   reset();
-  return settle;
+  return step => strip ? strip.move(step) : settle(step);
 }
 
 function setupCarousel(section, onSelect) {
@@ -336,7 +434,10 @@ function setupReviews() {
     });
   }
 
-  bindCarousel(section, track, { render, select });
+  function touchSelect(_, current) {
+    cards.forEach((card, i) => card.setAttribute("aria-hidden", String(i !== current)));
+  }
+  bindCarousel(section, track, { render, select, touchSelect });
 }
 
 const selectMentor = setupCarousel(document.querySelector("#mentors"));

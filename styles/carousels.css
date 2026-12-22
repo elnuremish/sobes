@@ -67,7 +67,7 @@
   clip-path: inset(0 round var(--card-radius));
   cursor: pointer;
 }
-.card:not([data-position], .card-copy):not(:first-child) { visibility: hidden; }
+.card:not([data-position], .card-copy, .edge):not(:first-child) { visibility: hidden; }
 .card[data-position="0"], .review-track { cursor: grab; }
 .card:active, .review-track:active { cursor: grabbing; }
 .carousel .action {
@@ -268,6 +268,29 @@
     border-radius: 2.4rem;
   }
   .card-copy { display: none; }
+  .touch-strip {
+    display: flex;
+    position: relative;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    touch-action: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    transform: none !important;
+  }
+  .touch-strip::-webkit-scrollbar { display: none; }
+  .touch-strip > :is(.card, article) {
+    flex: 0 0 100%;
+    position: relative;
+    inset: auto;
+    transform: none !important;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    visibility: visible;
+  }
+  .carousel:has(.touch-strip), #reviews:has(.touch-strip),
+  .review-window:has(.touch-strip) { touch-action: auto; }
   .carousel .controls, #mentors::before, #mentors::after, #reviews::after { display: none; }
   .carousel .action { height: 6.7rem; margin-top: 0.8rem; border-radius: 2rem; }
   .role-badge, .mentor-badge { font-size: 1.6rem; }
