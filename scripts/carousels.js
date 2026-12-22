@@ -405,7 +405,27 @@ function setupReviews() {
   const section = document.querySelector("#reviews");
   const track = section.querySelector(".review-track");
   let cards = [...track.children];
+  const originals = [...cards];
+  const dots = section.querySelector(".pagination");
+  let active = cards[0];
   let lastBoundary, lastStride;
+
+  function updateDots(card) {
+    active = card;
+    originals.forEach((item, index) => {
+      dots.children[index].setAttribute("aria-current", String(item === active));
+    });
+  }
+  for (const card of originals) {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.setAttribute("aria-label", card.querySelector("h2").textContent);
+    dot.onclick = () => {
+      const offset = loop(cards.indexOf(card) - cards.indexOf(active), cards.length);
+      move(offset > cards.length / 2 ? offset - cards.length : offset);
+    };
+    dots.append(dot);
+  }
 
   function render(progress, stride) {
     // Move the strip as one layer. Only recycle a card when it leaves the strip.
@@ -429,15 +449,17 @@ function setupReviews() {
       cards = [...track.children];
     }
     lastBoundary = undefined;
+    updateDots(cards[0]);
     cards.forEach((card, index) => {
       card.setAttribute("aria-hidden", String(index >= (mobile.matches ? 1 : 3)));
     });
   }
 
   function touchSelect(_, current) {
+    updateDots(cards[current]);
     cards.forEach((card, i) => card.setAttribute("aria-hidden", String(i !== current)));
   }
-  bindCarousel(section, track, { render, select, touchSelect });
+  const move = bindCarousel(section, track, { render, select, touchSelect });
 }
 
 const selectMentor = setupCarousel(document.querySelector("#mentors"));

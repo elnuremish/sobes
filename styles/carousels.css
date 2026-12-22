@@ -291,7 +291,7 @@
   }
   .carousel:has(.touch-strip), #reviews:has(.touch-strip),
   .review-window:has(.touch-strip) { touch-action: auto; }
-  .carousel .controls, #mentors::before, #mentors::after, #reviews::after { display: none; }
+  .carousel .controls, #reviews .controls, #mentors::before, #mentors::after, #reviews::after { display: none; }
   .carousel .action { height: 6.7rem; margin-top: 0.8rem; border-radius: 2rem; }
   .role-badge, .mentor-badge { font-size: 1.6rem; }
   .role-badge { padding: 0.8rem; }
@@ -336,7 +336,7 @@
     border-radius: 50%;
   }
   .pagination [aria-current="true"]::before { opacity: 1; }
-  #reviews .controls { position: static; justify-content: flex-end; margin-top: 0.8rem; }
+  #reviews .pagination { position: relative; bottom: auto; width: max-content; margin: 0.8rem auto 0; left: auto; transform: none; isolation: isolate; }
   #reviews article { flex-basis: 100%; min-height: 42.2rem; }
   .review-track header { margin: 1rem; gap: 0.6rem 0.8rem; }
   .review-track .logo { width: 5rem; }
