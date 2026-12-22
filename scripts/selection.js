@@ -45,18 +45,18 @@ function updateSelection(role, custom = "") {
   status.textContent = title ? "Выбрано: " + title : "";
 }
 choices.addEventListener("pointermove", e => {
-  if (e.pointerType === "touch") return;
+  if (touchLayout || e.pointerType === "touch") return;
   const card = e.target.closest(".choice");
   if (card && choices.contains(card)) expand(card.dataset.role);
 });
 choices.addEventListener("pointerleave", e => {
-  if (e.pointerType !== "touch") expand("other");
+  if (!touchLayout && e.pointerType !== "touch") expand("other");
 });
 cards.forEach(card => {
   card.addEventListener("focus", () => { if (card.matches(":focus-visible")) expand(card.dataset.role); });
   card.addEventListener("click", e => {
     const role = card.dataset.role;
-    if (touchLayout || e.detail === 0) expand(role);
+    if (touchLayout || e.pointerType === "touch" || e.detail === 0 || !matchMedia("(min-width: 768px)").matches) expand(role);
     if (role === "other") {
       search.value = "";
       renderRoles();

@@ -116,6 +116,12 @@ img { display: block; }
   .other-dialog { border-radius: 2.4rem; padding: 1.8rem; }
   .dialog-header h2 { font-size: 2.5rem; }
 }
+/* Touch selects a role, unlike desktop hover. Keep all card layers in the same frame. */
+@media (max-width: 767px), (hover: none) {
+  .choices .choice, .choices .choice .art, .choices .choice .badge, .choices .choice .plus {
+    transition: none !important;
+  }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 
 /* The second step centers the entire group as the optional context expands. */
