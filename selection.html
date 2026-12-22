@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Собес — Выберите направление</title>
+  <link rel="icon" type="image/svg+xml" href="media/logos/favicon.svg?v=logo-20261222">
+  <link rel="stylesheet" href="styles/selection.css">
+  <link rel="stylesheet" href="styles/loading.css">
+</head>
+<body>
+  <main class="role-selection">
+    <header class="selection-heading">
+      <h1>Выберите направление</h1>
+      <p>Если вашего направления нет в&nbsp;списке, нажмите на&nbsp;“+”</p>
+    </header>
+    <div class="selection-controls">
+      <div class="choices" data-expanded="other" role="group" aria-label="Выберите направление">
+        <button class="choice product" data-role="design" type="button" aria-label="Продуктовый дизайнер" aria-pressed="false">
+          <img class="art collapsed" src="media/selection/product-closed.webp" alt="">
+          <img class="art expanded" src="media/selection/product-open.webp" alt="">
+          <span class="blur"></span><span class="indicator"><img src="media/selection/dot.svg" alt=""></span>
+          <span class="badge">Продуктовый дизайнер</span>
+        </button>
+        <button class="choice frontend" data-role="frontend" type="button" aria-label="Frontend-разработчик" aria-pressed="false">
+          <img class="art" src="media/selection/frontend.webp" alt="">
+          <span class="blur"></span><span class="indicator"><img src="media/selection/dot.svg" alt=""></span>
+          <span class="badge">Frontend-разработчик</span>
+        </button>
+        <button class="choice backend" data-role="backend" type="button" aria-label="Backend-разработчик" aria-pressed="false">
+          <img class="art collapsed" src="media/selection/backend-closed.webp" alt="">
+          <img class="art expanded" src="media/selection/backend-open.webp" alt="">
+          <span class="blur"></span><span class="indicator"><img src="media/selection/dot.svg" alt=""></span>
+          <span class="badge">Backend-разработчик</span>
+        </button>
+        <button class="choice other" data-role="other" type="button" aria-label="Другое направление" aria-haspopup="dialog" aria-pressed="false">
+          <img class="art" src="media/selection/other.webp" alt="">
+          <span class="blur"></span><span class="indicator"><img src="media/selection/dot.svg" alt=""></span>
+          <span class="plus"><img src="media/selection/plus.svg" alt=""></span>
+          <span class="badge other-label" hidden></span>
+        </button>
+      </div>
+      <button class="next" type="button" disabled>Далее</button>
+      <p class="sr-only" role="status" id="selection-status"></p>
+    </div>
+  </main>
+  <main class="context-screen" hidden>
+    <div class="context-layout">
+      <header class="selection-heading context-heading">
+        <h1 tabindex="-1">Расскажи о себе</h1>
+        <p>Немного контекста поможет подобрать вопросы</p>
+      </header>
+      <form class="context-form">
+        <section class="context-panel goal-panel" aria-labelledby="goal-title">
+          <h2 id="goal-title">Что хочешь от встречи?</h2>
+          <div class="goal-options" role="radiogroup" aria-labelledby="goal-title">
+            <label class="goal-option"><input type="radio" name="goal" value="Проверить себя" checked><span>Проверить себя</span></label>
+            <label class="goal-option"><input type="radio" name="goal" value="Подготовиться к вакансии"><span>Подготовиться к вакансии</span></label>
+            <label class="goal-option"><input type="radio" name="goal" value="Разобрать сложный этап"><span>Разобрать сложный этап</span></label>
+            <label class="goal-option"><input type="radio" name="goal" value="Пока не знаю"><span>Пока не знаю</span></label>
+          </div>
+        </section>
+        <section class="context-panel detail-panel">
+          <button type="button" class="detail-toggle" aria-expanded="false" aria-controls="context-input">
+            <span class="detail-title">Добавить контекст</span>
+            <span class="detail-optional">Необязательно</span>
+            <svg class="detail-icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h14" stroke="currentColor"/><path class="detail-vertical" d="M9 2v14" stroke="currentColor"/></svg>
+          </button>
+          <div class="detail-region" id="context-input" inert>
+            <div class="detail-inner">
+              <textarea aria-label="Добавить контекст" placeholder="До этого 2 года работал в стартапе..."></textarea>
+            </div>
+          </div>
+        </section>
+        <button type="submit" class="next context-next">Далее</button>
+        <p class="sr-only" role="status" id="context-status"></p>
+      </form>
+    </div>
+  </main>
+  <main class="calendar-screen" hidden>
+    <div class="calendar-layout">
+      <header class="selection-heading calendar-heading">
+        <h1 tabindex="-1">Выбери удобное время<br>для созвона</h1>
+      </header>
+      <section class="calendar-panel" aria-label="Выбор даты и времени">
+        <div class="calendar-month">
+          <div class="month-nav">
+            <button type="button" class="month-prev" aria-label="Предыдущий месяц"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M11 4 6 9l5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <h2 class="month-title" aria-live="polite"></h2>
+            <button type="button" class="month-next" aria-label="Следующий месяц"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="m7 4 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <div class="weekdays" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+          <div class="month-days" role="group" aria-label="Дни месяца"></div>
+        </div>
+        <div class="slot-wrap"><div class="time-slots" role="group" aria-label="Доступное время"></div></div>
+      </section>
+      <button type="button" class="next calendar-next" disabled>Далее</button>
+      <p class="sr-only" role="status" id="calendar-status"></p>
+    </div>
+  </main>
+  <main class="contact-screen" hidden>
+    <div class="contact-layout">
+      <header class="selection-heading contact-heading"><h1 tabindex="-1">Как с тобой связаться?</h1></header>
+      <form class="contact-form" novalidate autocomplete="off">
+        <label class="sr-only" for="contact-name">Имя</label>
+        <input id="contact-name" name="name" placeholder="имя" type="text" required maxlength="100" autocomplete="off" aria-describedby="contact-error">
+        <label class="sr-only" for="contact-telegram">Телеграм</label>
+        <input id="contact-telegram" name="telegram" placeholder="телеграм" type="text" required maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="contact-error">
+        <label class="consent"><input type="checkbox" name="consent" required><span class="consent-mark" aria-hidden="true"></span><span>Согласие на обработку персональных данных</span></label>
+        <p id="contact-error" role="alert" hidden></p>
+        <button type="submit" class="contact-submit">Записаться на консультацию</button>
+      </form>
+      <p class="contact-note">Консультация бесплатная и ни к чему не обязывает<br><small>Демо: данные не отправляются, запись не создаётся.</small></p>
+    </div>
+  </main>
+  <main class="loading-screen" hidden aria-label="Загрузка" aria-busy="true">
+    <div class="loading-mark">
+      <svg class="loading-ring" viewBox="0 0 140 140" aria-hidden="true"><defs><linearGradient id="ring-gradient" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#171717"/><stop offset="1" stop-color="#dedede"/></linearGradient></defs><circle cx="70" cy="70" r="68.5" fill="none" stroke="url(#ring-gradient)" stroke-width="1"/></svg>
+      <img src="media/selection/loading-helmet.webp" alt="">
+    </div>
+  </main>
+  <main class="thanks-screen" hidden>
+    <header class="selection-heading thanks-heading" role="status"><h1>Спасибо за доверие!</h1><p>Скоро мы с тобой свяжемся</p></header>
+  </main>
+  <dialog class="other-dialog" aria-labelledby="other-title">
+    <div class="dialog-header">
+      <h2 id="other-title">Другое направление</h2>
+      <button class="close" type="button" aria-label="Закрыть">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M.5.5 19.5 19.5M19.5.5 .5 19.5" stroke="currentColor"/>
+        </svg>
+      </button>
+    </div>
+    <input class="search" type="search" placeholder="Найти профессию" aria-label="Найти профессию">
+    <div class="role-list" role="group" aria-label="Основные IT-профессии"></div>
+    <button class="dialog-done" type="button" disabled>Готово</button>
+  </dialog>
+  <script src="scripts/selection.js"></script>
+  <div class="sobes-page-loader" role="status" aria-label="Загрузка" hidden>
+      <div class="loading-mark">
+        <svg class="loading-ring" viewBox="0 0 140 140" aria-hidden="true"><defs><linearGradient id="page-ring-gradient" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#171717"/><stop offset="1" stop-color="#dedede"/></linearGradient></defs><circle cx="70" cy="70" r="68.5" fill="none" stroke="url(#page-ring-gradient)" stroke-width="1"/></svg>
+        <img src="media/selection/loading-helmet.webp" alt="">
+      </div>
+    </div>
+    <script src="scripts/loading.js"></script>
+</body>
+</html>

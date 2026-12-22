@@ -469,8 +469,8 @@ setupCarousel(roles, (key) => {
   const other = key === "other";
   action.classList.toggle("other-direction", other);
   action.textContent = other ? "Другое направление" : "Попробовать бесплатно";
-  action.href = other ? "https://t.me/elnuremish" : "#mentors";
+  action.href = other ? "https://t.me/elnuremish" : "selection.html";
   action.target = other ? "_blank" : "_self";
-  action.onclick = other ? null : () => selectMentor(key);
+  action.onclick = null;
 });
 setupReviews();
