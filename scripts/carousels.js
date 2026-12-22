@@ -462,15 +462,15 @@ function setupReviews() {
   const move = bindCarousel(section, track, { render, select, touchSelect });
 }
 
-const selectMentor = setupCarousel(document.querySelector("#mentors"));
+setupCarousel(document.querySelector("#mentors"));
 const roles = document.querySelector("#roles");
 const action = roles.querySelector(".action");
 setupCarousel(roles, (key) => {
   const other = key === "other";
   action.classList.toggle("other-direction", other);
   action.textContent = other ? "Другое направление" : "Попробовать бесплатно";
-  action.href = other ? "https://t.me/elnuremish" : "selection.html";
-  action.target = other ? "_blank" : "_self";
+  action.href = "selection.html";
+  action.target = "_self";
   action.onclick = null;
 });
 setupReviews();
