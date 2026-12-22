@@ -4,194 +4,283 @@ function loop(value, count) {
   return ((value % count) + count) % count;
 }
 
-function bindCarousel(section, viewport, cardSelector, { render, select, tap }) {
-  const [previous, next] = section.querySelectorAll(".controls button");
-  let offset = 0;
+function translate(element, x, y = 0) {
+  element.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+}
+
+// Decode neighbouring slides just before the section enters view.
+const prepareSlides = new IntersectionObserver((entries, observer) => {
+  for (const { target, isIntersecting } of entries) {
+    if (!isIntersecting) continue;
+    observer.unobserve(target);
+    for (const image of target.querySelectorAll("img[loading=lazy]")) {
+      if (image.closest(".card-copy")) continue;
+      image.loading = "eager";
+      image.decode().catch(() => {});
+    }
+  }
+}, { rootMargin: "500px 0px" });
+
+function bindCarousel(section, viewport, { render, select, tap }) {
+  // All positions are in slides relative to the last completed selection.
+  let stride, drop;
+  let position = 0;
+  let target = 0;
+  let velocity = 0;
   let frame = 0;
-  let wheelEnd;
-  let gesture;
+  let pointer, wheel;
 
-  function stride() {
-    const gap = parseFloat(getComputedStyle(viewport).columnGap);
-    return viewport.getBoundingClientRect().width + gap;
+  function paint(value) {
+    position = value;
+    render(position, stride, drop);
   }
 
-  function show(value) {
-    offset = value;
-    render(value);
-  }
-
-  function finish(step) {
-    select(step);
-    show(0);
+  function measure() {
+    const style = getComputedStyle(viewport);
+    stride = viewport.getBoundingClientRect().width + parseFloat(style.columnGap);
+    drop = parseFloat(style.rowGap) || 0;
+    paint(position);
   }
 
   function stop() {
     cancelAnimationFrame(frame);
     frame = 0;
-    clearTimeout(wheelEnd);
+    clearTimeout(wheel?.timer);
+    wheel = pointer = undefined;
+    velocity = 0;
   }
 
-  function settle(step) {
+  function finish(step) {
     stop();
-    gesture = undefined;
-    if (reducedMotion.matches || Math.abs(step - offset) < 0.001) {
+    target = 0;
+    if (step) select(step);
+    paint(0);
+  }
+
+  // Coalesce input without adding easing or lag under the finger.
+  function follow(value) {
+    target = value;
+    if (!frame) {
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        paint(target);
+      });
+    }
+  }
+
+  function settle(step, speed = 0) {
+    stop();
+    target = step;
+    const distance = target - position;
+    if (reducedMotion.matches || Math.abs(distance) * stride < 0.3) {
       finish(step);
       return;
     }
-    const start = offset;
-    const duration = Math.min(380, 150 + 160 * Math.abs(step - start));
-    const started = performance.now();
+
+    // Critically damped motion. Limit the incoming speed to prevent overshoot.
+    const rate = 0.026;
+    velocity = Math.sign(distance) * Math.max(0,
+      Math.min(speed * Math.sign(distance), rate * Math.abs(distance)));
+    let last = performance.now();
 
     function animate(now) {
-      const elapsed = Math.max(0, Math.min(1, (now - started) / duration));
-      const eased = 1 - (1 - elapsed) ** 3;
-      show(start + (step - start) * eased);
-      if (elapsed < 1) frame = requestAnimationFrame(animate);
-      else {
-        frame = 0;
-        finish(step);
+      const dt = Math.max(0, Math.min(40, now - last));
+      last = now;
+      const decay = Math.exp(-rate * dt);
+      const error = position - target;
+      const slope = velocity + rate * error;
+      const remaining = (error + slope * dt) * decay;
+      velocity = (velocity - rate * slope * dt) * decay;
+      if (Math.abs(remaining) * stride < 0.25) {
+        finish(target);
+        return;
       }
+      paint(target + remaining);
+      frame = requestAnimationFrame(animate);
     }
-
     frame = requestAnimationFrame(animate);
   }
 
-  previous.onclick = () => settle(-1);
-  next.onclick = () => settle(1);
+  function advance(direction) {
+    const base = pointer || wheel ? Math.round(position) : target;
+    settle(base + direction, velocity);
+  }
+
+  const [previous, next] = section.querySelectorAll(".controls button");
+  previous.onclick = () => advance(-1);
+  next.onclick = () => advance(1);
   section.addEventListener("keydown", (event) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    settle(event.key === "ArrowRight" ? 1 : -1);
+    advance(event.key === "ArrowRight" ? 1 : -1);
   });
 
-  function release(start, threshold, width) {
-    if (Math.abs(offset - start) * width < threshold) return Math.round(start);
-    return Math.round(start) + Math.sign(offset - start);
-  }
-
-  function drag(value) {
-    show(Math.max(-1, Math.min(1, value)));
+  function destination(start, end, threshold) {
+    const origin = Math.round(start);
+    const delta = end - origin;
+    if (Math.abs(delta) < threshold) return origin;
+    if (Math.abs(delta) < 0.5 && delta * (end - start) > 0) {
+      return origin + Math.sign(delta);
+    }
+    return Math.round(end);
   }
 
   section.addEventListener("pointerdown", (event) => {
-    const card = event.target.closest(cardSelector);
-    if (!card || !event.isPrimary || event.button !== 0) return;
+    if (!event.isPrimary || event.button !== 0 || !viewport.contains(event.target)) return;
     stop();
-    gesture = {
+    target = position;
+    pointer = {
       id: event.pointerId,
+      card: event.target.closest(".card"),
+      start: position,
       x: event.clientX,
       y: event.clientY,
-      start: offset,
-      width: stride(),
-      card,
-      axis: null,
+      time: event.timeStamp,
+      dragging: false,
     };
+    section.setPointerCapture(event.pointerId);
   });
 
+  function trackPointer(event) {
+    const next = pointer.start + (pointer.x - event.clientX) / stride;
+    const dt = event.timeStamp - pointer.time;
+    if (dt > 0) {
+      const speed = (next - target) / dt;
+      velocity += (speed - velocity) * (1 - Math.exp(-dt / 35));
+      pointer.time = event.timeStamp;
+    }
+    follow(next);
+  }
+
   section.addEventListener("pointermove", (event) => {
-    if (event.pointerId !== gesture?.id) return;
-    const dx = event.clientX - gesture.x;
-    const dy = event.clientY - gesture.y;
-    if (!gesture.axis) {
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
-      gesture.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
-      if (gesture.axis === "x") section.setPointerCapture(event.pointerId);
+    if (event.pointerId !== pointer?.id) return;
+    if (!pointer.dragging) {
+      const dx = Math.abs(event.clientX - pointer.x);
+      const dy = Math.abs(event.clientY - pointer.y);
+      if (Math.max(dx, dy) < 4) return;
+      if (dy > dx) return settle(Math.round(position));
+      pointer.dragging = true;
     }
-    if (gesture.axis === "x") {
-      drag(gesture.start - dx / gesture.width);
-    }
+    trackPointer(event);
   });
 
   section.addEventListener("pointerup", (event) => {
-    if (event.pointerId !== gesture?.id) return;
-    const { card, start, width, axis, x } = gesture;
-    const threshold = Math.min(110, width * 0.22);
-    if (axis === "x") {
-      drag(start - (event.clientX - x) / width);
-      const nearest = Math.round(offset);
-      settle(Math.abs(start) > 0.02 ? nearest : release(start, threshold, width));
-    } else {
-      settle((axis === null && tap?.(card)) || Math.round(start));
+    if (event.pointerId !== pointer?.id) return;
+    if (!pointer.dragging) {
+      const slot = pointer.card && tap?.(pointer.card, position);
+      return settle(slot ?? Math.round(position));
     }
+    // A held card should settle by position alone, even after a fast reversal.
+    const paused = event.timeStamp - pointer.time > 55;
+    trackPointer(event);
+    const speed = paused ? 0 : velocity;
+    const projection = Math.max(-0.09, Math.min(0.09, speed * 55));
+    const threshold = Math.min(0.22, 110 / stride);
+    const step = destination(pointer.start, target + projection, threshold);
+    paint(target);
+    settle(step, speed);
   });
 
   function cancelGesture(event) {
-    if (event.pointerId === gesture?.id) settle(Math.round(gesture.start));
+    if (event.pointerId === pointer?.id) settle(Math.round(position));
   }
   section.addEventListener("pointercancel", cancelGesture);
   section.addEventListener("lostpointercapture", (event) => {
     if (event.target === section) cancelGesture(event);
   });
-  section.addEventListener("pointerleave", (event) => {
-    if (gesture?.axis !== "x") cancelGesture(event);
-  });
   section.addEventListener("dragstart", (event) => event.preventDefault());
 
   section.addEventListener("wheel", (event) => {
-    if (mobile.matches || gesture || event.ctrlKey || !event.cancelable) return;
+    if (mobile.matches || pointer || event.ctrlKey) return;
     if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
-    if (!event.target.closest(cardSelector) && !viewport.contains(event.target)) return;
-    event.preventDefault();
+    if (!wheel && (!event.cancelable || !viewport.contains(event.target))) return;
+    if (event.cancelable) event.preventDefault();
 
-    stop();
-    const width = stride();
-    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? width : 1;
-    drag(offset + event.deltaX * unit / width);
-    wheelEnd = setTimeout(() => settle(release(0, 60, width)), 120);
+    if (!wheel) {
+      stop();
+      target = position;
+      wheel = { start: position };
+    }
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stride : 1;
+    follow(target + event.deltaX * unit / stride);
+    clearTimeout(wheel.timer);
+    wheel.timer = setTimeout(() => {
+      settle(destination(wheel.start, target, 60 / stride));
+    }, 85);
   }, { passive: false });
 
-  mobile.addEventListener("change", () => {
+  function reset() {
     stop();
-    gesture = undefined;
-    finish(0);
-  });
-  finish(0);
+    position = target = 0;
+    select(0);
+    measure();
+  }
+  mobile.addEventListener("change", reset);
+  new ResizeObserver(measure).observe(viewport);
+  prepareSlides.observe(viewport);
+  reset();
   return settle;
 }
 
 function setupCarousel(section, onSelect) {
   const viewport = section.querySelector(".cards");
-  const cards = [...viewport.querySelectorAll(".card")];
-  const count = cards.length;
+  const cards = [...viewport.children];
   const dots = section.querySelector(".pagination");
+  const count = cards.length;
   let selected = cards[0];
   let order;
+  let center = 0;
 
-  // With three cards, let the same mentor leave and enter at opposite edges.
-  const copies = count === 3 ? cards.map((card) => {
+  // A second set lets the three desktop mentors wrap entirely outside the viewport.
+  const desktop = count === 3 ? cards.concat(cards.map((card) => {
     const copy = card.cloneNode(true);
     copy.classList.add("card-copy");
     copy.setAttribute("aria-hidden", "true");
     viewport.append(copy);
     return copy;
-  }) : [];
+  })) : [cards[0], cards[1], cards[3], cards[2]];
 
-  function place(card, position) {
-    card.style.transform = `translate(calc(${position} * var(--step)), calc(${Math.min(1, Math.abs(position))} * var(--drop)))`;
+  function slotAt(index, progress) {
+    const half = order.length / 2;
+    return loop(index - center - progress + half, order.length) - half;
   }
 
-  function render(progress) {
-    const current = order.indexOf(selected);
-    cards.forEach((card, i) => {
-      const position = loop(order.indexOf(card) - current - progress + count / 2, count) - count / 2;
-      place(card, position);
-      if (copies[i]) place(copies[i], position - Math.sign(position || 1) * count);
+  function render(progress, stride, drop) {
+    order.forEach((card, index) => {
+      const slot = slotAt(index, progress);
+      const t = Math.min(1, Math.abs(slot));
+      translate(card, slot * stride, drop * t * t * (3 - 2 * t));
     });
   }
 
   function select(step) {
-    // Keep the existing desktop sequence and the custom direction last on phones.
-    order = mobile.matches || count === 3 ? cards : [cards[0], cards[1], cards[3], cards[2]];
-    selected = order[loop(order.indexOf(selected) + step, count)];
-    const current = order.indexOf(selected);
-    cards.forEach((card, i) => {
-      const offset = loop(order.indexOf(card) - current, count);
-      card.dataset.position = offset === count - 1 ? -1 : offset;
-      card.setAttribute("aria-hidden", String(card !== selected));
-      dots.children[i].setAttribute("aria-current", String(card === selected));
+    const layout = mobile.matches ? cards : desktop;
+    if (layout !== order) {
+      order = layout;
+      center = order.indexOf(selected);
+      if (mobile.matches) {
+        for (const copy of desktop.slice(count)) {
+          copy.removeAttribute("data-position");
+          copy.setAttribute("aria-hidden", "true");
+        }
+      }
+    }
+    center = loop(center + step, order.length);
+    selected = order[center % count];
+    order.forEach((card, index) => {
+      const offset = loop(index - center, order.length);
+      card.dataset.position = offset > order.length / 2 ? offset - order.length : offset;
+      card.setAttribute("aria-hidden", String(index !== center));
+    });
+    cards.forEach((card, index) => {
+      dots.children[index].setAttribute("aria-current", String(card === selected));
     });
     onSelect?.(selected.dataset.role);
+  }
+
+  function choose(card) {
+    const offset = loop(order.indexOf(card) - center, count);
+    move(offset > count / 2 ? offset - count : offset);
   }
 
   for (const card of cards) {
@@ -199,43 +288,55 @@ function setupCarousel(section, onSelect) {
     dot.type = "button";
     const label = card.querySelector("span");
     dot.setAttribute("aria-label", label.textContent || label.querySelector("img").alt);
-    dot.onclick = () => move(Number(card.dataset.position));
+    dot.onclick = () => choose(card);
     dots.append(dot);
   }
 
-  const move = bindCarousel(section, viewport, ".card:not(.card-copy)", {
+  const move = bindCarousel(section, viewport, {
     render,
     select,
-    tap: (card) => Number(card.dataset.position),
+    tap: (card, position) => Math.round(position + slotAt(order.indexOf(card), position)),
   });
   return (key) => {
     const card = cards.find((item) => item.dataset.role === key);
-    if (card && card !== selected) move(Number(card.dataset.position));
+    if (card) choose(card);
   };
 }
 
 function setupReviews() {
   const section = document.querySelector("#reviews");
   const track = section.querySelector(".review-track");
+  let cards = [...track.children];
+  let lastBoundary, lastStride;
 
-  function render(progress) {
-    const count = track.children.length;
-    [...track.children].forEach((card, index) => {
-      // The desktop viewport is narrower than three full slide steps.
-      const position = loop(index - progress + 1, count) - 1;
-      card.style.transform = `translateX(calc(${position - index} * var(--step)))`;
-    });
+  function render(progress, stride) {
+    // Move the strip as one layer. Only recycle a card when it leaves the strip.
+    const boundary = Math.floor(progress);
+    if (boundary !== lastBoundary || stride !== lastStride) {
+      cards.forEach((card, index) => {
+        const slot = loop(index - boundary, cards.length) + boundary;
+        translate(card, (slot - index) * stride);
+      });
+      lastBoundary = boundary;
+      lastStride = stride;
+    }
+    translate(track, -progress * stride);
   }
 
   function select(step) {
-    if (step < 0) track.prepend(track.lastElementChild);
-    if (step > 0) track.append(track.firstElementChild);
-    [...track.children].forEach((card, index) => {
+    const shift = loop(step, cards.length);
+    if (shift) {
+      if (shift <= cards.length / 2) track.append(...cards.slice(0, shift));
+      else track.prepend(...cards.slice(shift));
+      cards = [...track.children];
+    }
+    lastBoundary = undefined;
+    cards.forEach((card, index) => {
       card.setAttribute("aria-hidden", String(index >= (mobile.matches ? 1 : 3)));
     });
   }
 
-  bindCarousel(section, track, ".review-track article", { render, select });
+  bindCarousel(section, track, { render, select });
 }
 
 const selectMentor = setupCarousel(document.querySelector("#mentors"));

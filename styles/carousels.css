@@ -6,7 +6,11 @@
   user-select: none;
   -webkit-user-select: none;
 }
-:is(.carousel, #reviews) img { -webkit-user-drag: none; }
+:is(.carousel, #reviews) img {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+.cards, .review-window { touch-action: pan-y pinch-zoom; }
 .controls {
   display: flex;
   gap: 0.4rem;
@@ -51,10 +55,10 @@
   width: var(--card-width);
   height: 59.7rem;
   margin: auto;
-  column-gap: var(--slide-gap);
+  gap: var(--drop) var(--slide-gap);
 }
 .card {
-  --step: calc(100% + var(--slide-gap));
+  contain: paint;
   position: absolute;
   inset: 0;
   background: var(--paper);
@@ -64,8 +68,8 @@
   cursor: pointer;
 }
 .card:not([data-position], .card-copy):not(:first-child) { visibility: hidden; }
-.card[data-position="0"] { cursor: grab; }
-.card-copy { pointer-events: none; }
+.card[data-position="0"], .review-track { cursor: grab; }
+.card:active, .review-track:active { cursor: grabbing; }
 .carousel .action {
   position: relative;
   width: var(--card-width);
@@ -186,7 +190,7 @@
   gap: var(--slide-gap);
 }
 .review-track article {
-  --step: calc(100% + var(--slide-gap));
+  contain: paint;
   position: relative;
   flex: 0 0 47.2rem;
   overflow: hidden;
@@ -259,6 +263,7 @@
   }
   .cards, .review-window {
     overflow: hidden;
+    overflow: clip;
     height: 42.2rem;
     border-radius: 2.4rem;
   }
