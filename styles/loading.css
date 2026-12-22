@@ -3,6 +3,4 @@
 .loading-mark img { width: 7.3rem; height: auto; }
 @keyframes ring-spin { to { transform: rotate(360deg); } }
 
-.sobes-page-loader { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #fff; }
-.sobes-page-loader[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .loading-ring { animation: none !important; } }

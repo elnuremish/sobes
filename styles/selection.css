@@ -267,3 +267,15 @@ img { display: block; }
   .day { min-height: 3.35rem; }
   .slot-wrap { height: 13.5rem; }
 }
+
+/* Render the controls immediately while their responsive artwork decodes. */
+@media (prefers-reduced-motion: no-preference) {
+  .role-selection > .selection-heading, .role-selection > .selection-controls,
+  .context-layout, .calendar-layout {
+    animation: initial-reveal .36s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes initial-reveal {
+    from { opacity: .72; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}

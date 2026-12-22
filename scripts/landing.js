@@ -95,11 +95,13 @@ function pauseOffscreenMedia() {
   // The hero poster is the first visual, not a blocking multi-MB video.
   const poster = new Image();
   poster.src = video.poster;
-  video.posterReady = poster.decode().catch(() => {});
-  video.posterReady.then(() => requestAnimationFrame(() => {
-    posterReady = true;
-    updateVideo();
-  }));
+  poster.decode().catch(() => {}).then(() => {
+    video.classList.add("poster-ready");
+    requestAnimationFrame(() => {
+      posterReady = true;
+      updateVideo();
+    });
+  });
   const observer = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) {
       if (target === video) {

@@ -67,12 +67,12 @@ function prepareRoleArt() {
       card.querySelectorAll(":scope > .art").forEach(art => blur.append(art.cloneNode()));
       previews.push(...card.querySelectorAll(".base-preview"));
     }
-    // Share actual preview decoding with the loader; a stalled preview should
+    // Progressive previews never block interaction. A stalled preview must
     // not indefinitely prevent its full-resolution replacement from starting.
-    roleScreen.previewReady = Promise.all(previews.map(decodeArt));
+    const previewReady = Promise.all(previews.map(decodeArt));
     previewGate = new Promise(resolve => {
       const timer = setTimeout(resolve, 2500);
-      roleScreen.previewReady.then(() => {
+      previewReady.then(() => {
         clearTimeout(timer);
         resolve();
       });

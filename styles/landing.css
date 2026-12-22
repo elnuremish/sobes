@@ -93,6 +93,7 @@ h1 {
   width: 100%;
   height: 74.4rem;
   object-fit: cover;
+  background: #ebebeb;
   pointer-events: none;
 }
 .intro {
@@ -1026,5 +1027,17 @@ html:has(#menu[open]) {
   }
   .menu-close:active svg {
     transform: rotate(90deg) scale(0.92);
+  }
+}
+
+/* Never cover a page that is already visible. The first screen enters without
+   blocking layout or clicks, and the poster enters as soon as it is decoded. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero, .hero-video.poster-ready, .company-marquee, .intro {
+    animation: initial-reveal .36s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes initial-reveal {
+    from { opacity: .72; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 }
