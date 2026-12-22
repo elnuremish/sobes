@@ -62,7 +62,8 @@ cards.forEach(card => {
       renderRoles();
       done.disabled = !otherRole;
       dialog.showModal();
-      search.focus();
+      if (touchLayout) dialog.querySelector(".close").focus({preventScroll: true});
+      else search.focus({preventScroll: true});
     } else updateSelection(role);
   });
 });
@@ -155,6 +156,7 @@ function showCurrentStep(focus = false) {
   roleScreen.hidden = atContext || atCalendar || atContact;
   contextScreen.hidden = !atContext;
   calendarScreen.hidden = !atCalendar;
+  if (atCalendar) requestAnimationFrame(revealSelectedSlot);
   contactScreen.hidden = !atContact;
   document.title = atContact ? "Собес — Как с тобой связаться?" : atCalendar ? "Собес — Выбери удобное время" : atContext ? "Собес — Расскажи о себе" : "Собес — Выберите направление";
   if (focus) {
@@ -240,9 +242,19 @@ function renderSlots() {
     slots.append(button);
   }
   slots.scrollTop = 0;
-  if (chosenTime !== null) slots.querySelector('[data-time="'+chosenTime+'"]')?.scrollIntoView({block:"nearest"});
+  revealSelectedSlot();
   updateSummary();
 }
+function revealSelectedSlot() {
+  if (chosenTime === null) return;
+  const activeSlot = slots.querySelector('[data-time="'+chosenTime+'"]');
+  if (activeSlot && slots.clientHeight) {
+    const area = slots.getBoundingClientRect(), item = activeSlot.getBoundingClientRect();
+    if (item.bottom > area.bottom) slots.scrollTop += item.bottom-area.bottom;
+    else if (item.top < area.top) slots.scrollTop -= area.top-item.top;
+  }
+}
+
 function renderDays() {
   const monthText = monthFormat.format(viewMonth);
   monthTitle.textContent = monthText.charAt(0).toUpperCase()+monthText.slice(1);
@@ -367,3 +379,22 @@ contactForm.addEventListener("submit", async e => {
   await wait(matchMedia("(prefers-reduced-motion: reduce)").matches?0:600);
   returnToLanding();
 });
+
+// iOS Safari leaves layout viewport tall while the software keyboard is open.
+if (window.visualViewport && matchMedia("(max-width: 767px)").matches) {
+  const visual = window.visualViewport;
+  const root = document.documentElement;
+  const measure = () => {
+    const editing = document.activeElement?.matches("textarea, input:not([type=radio]):not([type=checkbox])");
+    const keyboard = editing && visual.height < window.innerHeight - 100;
+    root.classList.toggle("keyboard-open", Boolean(keyboard));
+    if (keyboard) {
+      root.style.setProperty("--visual-height", visual.height+"px");
+      root.style.setProperty("--visual-top", visual.offsetTop+"px");
+    }
+  };
+  visual.addEventListener("resize", measure, {passive: true});
+  visual.addEventListener("scroll", measure, {passive: true});
+  document.addEventListener("focusin", measure);
+  document.addEventListener("focusout", () => requestAnimationFrame(measure));
+}
