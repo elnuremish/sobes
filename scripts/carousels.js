@@ -467,6 +467,7 @@ const roles = document.querySelector("#roles");
 const action = roles.querySelector(".action");
 setupCarousel(roles, (key) => {
   const other = key === "other";
+  action.classList.toggle("other-direction", other);
   action.textContent = other ? "Другое направление" : "Попробовать бесплатно";
   action.href = other ? "https://t.me/elnuremish" : "#mentors";
   action.target = other ? "_blank" : "_self";
