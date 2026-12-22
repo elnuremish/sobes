@@ -79,23 +79,13 @@
 }
 .pagination { display: none; }
 #roles .card { display: grid; place-items: center; }
+/* Supplied flags fit the slide exactly; their light background blends into #f4f4f4. */
 .role-flag {
   position: absolute;
-  width: 116.614%;
-  left: -15.34%;
-  top: 5.24%;
-  transform: rotate(10.42deg);
-  filter: grayscale(1);
-}
-/* New supplied flag artwork already matches the slide's proportions.
-   Darken lets its white background merge with the existing #f4f4f4 card. */
-#roles .card:not([data-role="other"]) .role-flag {
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: none;
-  filter: none;
   mix-blend-mode: darken;
 }
 #roles .action.other-direction { background: var(--accent); }
