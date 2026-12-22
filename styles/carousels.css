@@ -2,6 +2,7 @@
   background: white;
   position: relative;
   touch-action: pan-y pinch-zoom;
+  overscroll-behavior-x: contain;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -40,7 +41,7 @@
 /* Directions and mentors share the same slide geometry. */
 .carousel {
   --card-width: 50.6rem;
-  --step: calc(100% + 1.6rem);
+  --slide-gap: 1.6rem;
   --drop: 8.4rem;
   --card-radius: 5rem;
   padding: 3.6rem 0 3.7rem;
@@ -50,8 +51,10 @@
   width: var(--card-width);
   height: 59.7rem;
   margin: auto;
+  column-gap: var(--slide-gap);
 }
 .card {
+  --step: calc(100% + var(--slide-gap));
   position: absolute;
   inset: 0;
   background: var(--paper);
@@ -60,8 +63,9 @@
   clip-path: inset(0 round var(--card-radius));
   cursor: pointer;
 }
-.card:not([data-position]):not(:first-child) { visibility: hidden; }
+.card:not([data-position], .card-copy):not(:first-child) { visibility: hidden; }
 .card[data-position="0"] { cursor: grab; }
+.card-copy { pointer-events: none; }
 .carousel .action {
   position: relative;
   width: var(--card-width);
@@ -175,12 +179,14 @@
   mask-image: linear-gradient(to left, black 8rem, transparent);
 }
 .review-track {
+  --slide-gap: 0.8rem;
   width: min(100%, 47.2rem);
   display: flex;
   align-items: flex-start;
-  gap: 0.8rem;
+  gap: var(--slide-gap);
 }
 .review-track article {
+  --step: calc(100% + var(--slide-gap));
   position: relative;
   flex: 0 0 47.2rem;
   overflow: hidden;
@@ -243,7 +249,7 @@
 @media (max-width: 767px) {
   .carousel {
     --card-width: 100%;
-    --step: calc(100% + 0.8rem);
+    --slide-gap: 0.8rem;
     --drop: 0px;
     --card-radius: 2.4rem;
     --crop-offset: 1.4rem;
@@ -256,6 +262,7 @@
     height: 42.2rem;
     border-radius: 2.4rem;
   }
+  .card-copy { display: none; }
   .carousel .controls, #mentors::before, #mentors::after, #reviews::after { display: none; }
   .carousel .action { height: 6.7rem; margin-top: 0.8rem; border-radius: 2rem; }
   .role-badge, .mentor-badge { font-size: 1.6rem; }
