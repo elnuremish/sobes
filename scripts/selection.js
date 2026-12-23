@@ -515,6 +515,7 @@ contactForm.addEventListener("submit", async e => {
   clearDraft();
   submitContact.disabled = true;
   contactForm.reset();
+  window.sobesReachGoal?.("demo_finish");
   contactScreen.hidden = true;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!reducedMotion) {
